@@ -100,7 +100,10 @@ function supaBackend(){
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
       const {data:{session}}=await sb.auth.getSession();
       sb.auth.onAuthStateChange((ev,s)=>{if(s&&!user)location.reload()});
-      if(!session){$('#login').hidden=false;$('#loginForm').onsubmit=async e=>{e.preventDefault();const {error}=await sb.auth.signInWithOtp({email:$('#loginEmail').value,options:{emailRedirectTo:location.origin+location.pathname}});toast(error?'링크를 보내지 못했어요: '+error.message:'메일함에서 로그인 링크를 눌러 주세요.')};return}
+      if(!session){$('#login').hidden=false;const lb=$('#loginForm .btn');$('#loginForm').onsubmit=async e=>{e.preventDefault();if(lb.disabled)return;lb.disabled=true;const {error}=await sb.auth.signInWithOtp({email:$('#loginEmail').value,options:{emailRedirectTo:location.origin+location.pathname}});
+        const wait=error&&/after (\d+) seconds/.exec(error.message);if(error&&!wait){toast('링크를 보내지 못했어요: '+error.message);lb.disabled=false;return}
+        toast(wait?'방금 보낸 링크가 있어요. 메일함(스팸함 포함)을 먼저 확인해 주세요.':'메일함에서 로그인 링크를 눌러 주세요. 스팸함도 확인해 보세요.');
+        let n=wait?+wait[1]:60;const tick=()=>{if(n<=0){lb.disabled=false;lb.textContent='로그인 링크 받기';return}lb.textContent=`다시 보내기 ${n--}초`;setTimeout(tick,1000)};tick()};return}
       user=session.user;
       const {data,error}=await sb.from('rst_items').select('type,data').eq('user_id',user.id);
       if(error){toast('불러오기 실패: '+error.message);return}
