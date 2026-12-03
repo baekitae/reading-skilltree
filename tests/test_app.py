@@ -242,3 +242,20 @@ def test_mark_done_bookshelf(page):
     page.click("[data-close]")
     page.click("[data-shelfcard]")
     expect(page.locator(".cardimg")).to_be_visible(timeout=5000)
+
+
+def test_quick_record_with_page(page):
+    seed(page, STATE)
+    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    expect(page.locator("#fab")).to_be_visible()
+    page.click("#fab")
+    page.fill("#qPage", "42쪽")
+    page.click("#qkQ")
+    page.fill("#qText", "고요는 바깥이 아니라 안에서 온다")
+    page.click("#qSave")
+    expect(page.locator("#stats")).to_contain_text("기록 4개")
+    note = page.evaluate("()=>JSON.parse(localStorage.getItem('rst-v2')).notes.pop()")
+    assert note["kind"] == "quote" and note["loc"]["page"] == "42"
+    page.click("#tabs button:has-text('연결 전')")
+    page.locator(".node").first.click()
+    expect(page.locator("#drawer")).to_contain_text("42쪽")

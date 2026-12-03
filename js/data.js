@@ -37,13 +37,14 @@ function startTextEdit(id){
   const n=S.notes.find(x=>x.id===id);if(!n)return;const box=$('#tbox');if(!box)return;
   box.innerHTML=`${n.kind==='essay'?`<label for="teTitle">제목</label><input id="teTitle" value="${esc(n.title||'')}" maxlength="60">`:''}
     <label for="teText">내용</label><textarea id="teText" style="min-height:${n.kind==='essay'?260:120}px">${esc(n.text)}</textarea>
+    ${n.kind!=='essay'?`<label for="tePage">쪽 (선택)</label><input id="tePage" inputmode="numeric" value="${esc(n.loc&&n.loc.type==='page'?n.loc.page:'')}"${n.loc&&n.loc.type!=='page'?' disabled placeholder="전자책 위치로 저장됨"':''}>`:''}
     ${n.src!==undefined&&n.src!==''?`<label for="teSrc">원문 문장</label><textarea id="teSrc" style="min-height:70px">${esc(n.src||'')}</textarea>`:''}
     <div class="quick"><button class="btn" data-tsave="${esc(id)}">고친 내용 저장</button><button class="btn ghost" data-open="${esc(id)}">취소</button></div>`;
   $('#teText').focus();
 }
 async function saveTextEdit(id){
   const n=S.notes.find(x=>x.id===id);if(!n)return;const t=$('#teText').value.trim();if(!t){toast('내용이 비었어요.');return}
-  n.text=t.slice(0,n.kind==='essay'?20000:3000);if($('#teTitle'))n.title=$('#teTitle').value.trim().slice(0,60)||n.title;if($('#teSrc'))n.src=$('#teSrc').value.trim().slice(0,1500);
+  n.text=t.slice(0,n.kind==='essay'?20000:3000);if($('#teTitle'))n.title=$('#teTitle').value.trim().slice(0,60)||n.title;if($('#teSrc'))n.src=$('#teSrc').value.trim().slice(0,1500);const pe=$('#tePage');if(pe&&!pe.disabled){const l=pageLoc(pe.value);if(l)n.loc=l;else if(n.loc&&n.loc.type==='page')delete n.loc}
   n.edited=today();render();openNote(id);await saveNote(n);toast('고쳤어요.');
 }
 
@@ -104,7 +105,7 @@ async function saveFile(blob,name){
 const KIND={quote:'밑줄 그은 문장',insight:'깨달음',essay:'글'};
 function exportMarkdown(){
   const V=S,M=model(V);const L=[`# 독서 스킬트리`,``,`내보낸 날: ${today()} · 책 ${V.books.length}권 · 기록 ${V.notes.length}개 · 숲 ${M.forests.length}개`,``];
-  const line=n=>{const b=bookOf(V,n.bookId);return n.kind==='essay'?`#### ¶ ${n.title||'글'} (${FORMAT[n.format]||'글'}, ${n.date})\n\n${n.text}\n\n— 『${b.title}』`:`- ${n.kind==='quote'?'“'+n.text+'”':n.text}${n.src?` (원문: “${n.src}”)`:''} — 『${b.title}』, ${n.date}`};
+  const line=n=>{const b=bookOf(V,n.bookId);return n.kind==='essay'?`#### ¶ ${n.title||'글'} (${FORMAT[n.format]||'글'}, ${n.date})\n\n${n.text}\n\n— 『${b.title}』`:`- ${n.kind==='quote'?'“'+n.text+'”':n.text}${n.src?` (원문: “${n.src}”)`:''} — 『${b.title}』${n.loc&&n.loc.page?' '+n.loc.page+'쪽':''}, ${n.date}`};
   for(const f of M.forests){L.push(`## ${f.name}`,'');for(const br of f.branches){L.push(`### ${br.name}`,'');if(br.summary)L.push(`> ${br.summary}`,'');
     for(const t of [1,2,3,4]){const ns=br.nodes.filter(x=>x.tier===t);if(!ns.length)continue;L.push(`**Lv${t}**`,'');ns.forEach(x=>{const n=V.notes.find(z=>z.id===x.id);if(n)L.push(`${n.kind==='essay'?'':'- **'+x.title+'** '}${line(n).replace(/^- /,'')}`)});L.push('')}}}
   if(M.fresh.length){L.push('## 아직 연결 전','');M.fresh.forEach(n=>L.push(line(n)));L.push('')}
@@ -114,8 +115,8 @@ function exportMarkdown(){
 }
 const csvCell=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function exportCSV(){
-  const M=model(S);const rows=[['날짜','책','지은이','종류','숲','가지','레벨','스킬 이름','내용','원문','글 제목','id']];
-  S.notes.forEach(n=>{const b=bookOf(S,n.bookId),p=M.place[n.id];rows.push([n.date,b.title,b.author||'',KIND[n.kind]||n.kind,p?p.fname:'',p?p.bname:'',p?p.node.tier:'',p?p.node.title:'',n.text,n.src||'',n.title||'',n.id])});
+  const M=model(S);const rows=[['날짜','책','지은이','쪽','종류','숲','가지','레벨','스킬 이름','내용','원문','글 제목','id']];
+  S.notes.forEach(n=>{const b=bookOf(S,n.bookId),p=M.place[n.id];rows.push([n.date,b.title,b.author||'',n.loc&&n.loc.page?n.loc.page:'',KIND[n.kind]||n.kind,p?p.fname:'',p?p.bname:'',p?p.node.tier:'',p?p.node.title:'',n.text,n.src||'',n.title||'',n.id])});
   saveFile(new Blob(['﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv'}),`독서스킬트리-${today()}.csv`);
 }
 function exportJSON(){saveFile(new Blob([JSON.stringify({app:'reading-skilltree',version:2,exported:new Date().toISOString(),books:S.books,notes:S.notes,tree:S.tree},null,1)],{type:'application/json'}),`독서스킬트리-백업-${today()}.json`)}

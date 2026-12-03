@@ -5,7 +5,7 @@
 $('#kQ').onclick=()=>setKind('quote');$('#kI').onclick=()=>setKind('insight');
 $('#save').onclick=async()=>{const t=$('#fText').value.trim();const bk=$('#fBook').value;
   if(!bk){toast('먼저 서재에 책을 꽂아 주세요.');$('#bTitle').focus();return}if(!t){$('#fText').focus();return}
-  if(!(await askDup(t)))return;$('#fText').value='';await addNote({bookId:bk,kind:UI.kind,text:t});toast('기록했어요. ‘가지 잇기’로 숲에 끼워 넣어 보세요.')};
+  if(!(await askDup(t)))return;const loc=pageLoc($('#fPage').value);$('#fText').value='';$('#fPage').value='';rememberBook(bk);await addNote({bookId:bk,kind:UI.kind,text:t,loc});toast('기록했어요. ‘가지 잇기’로 숲에 끼워 넣어 보세요.')};
 $('#openPaste').onclick=()=>openPaste();
 $('#pagePhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pagePhoto(f)};
 $('#bPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bookPhoto(f)};

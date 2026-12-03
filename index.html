@@ -35,7 +35,7 @@
       <button type="button" id="kQ" aria-pressed="false">밑줄 그은 문장</button>
       <button type="button" id="kI" aria-pressed="true">나의 깨달음</button>
     </div>
-    <label for="fText" id="fLabel">깨달은 점</label>
+    <div class="flabel"><label for="fText" id="fLabel">깨달은 점</label><input id="fPage" inputmode="numeric" placeholder="쪽 (선택)" aria-label="쪽수 (선택)"></div>
     <textarea id="fText" placeholder="책을 읽고 새로 알게 된 것, 바뀐 생각을 적어 보세요."></textarea>
     <button class="btn wide" id="save">기록하기</button>
     <div class="quick">
@@ -178,6 +178,7 @@
 <div class="modal" id="modal" hidden><div class="mbox card" role="dialog" aria-modal="true" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="undo" id="undo" role="status" hidden></div>
+<button class="fab" id="fab" aria-label="빠른 기록">＋ 기록</button>
 
 <script src="config.js"></script>
 <script src="js/core.js"></script>
@@ -188,6 +189,7 @@
 <script src="js/features.js"></script>
 <script src="js/data.js"></script>
 <script src="js/shelf.js"></script>
+<script src="js/quick.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
