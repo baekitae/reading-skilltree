@@ -51,6 +51,11 @@
       <div class="legend"><span><i style="background:#5fe0a0"></i>Lv1 첫 깨달음</span><span><i style="background:#c3ec6a"></i>Lv2 깊어짐</span><span><i style="background:#ff8a5c"></i>Lv3 적용</span><span><i style="background:#fff3d6"></i>Lv4 통합</span><span><i class="fuse"></i>융합</span></div>
       <div class="barbtns"><button class="btn ghost" id="mapCard">공유 카드</button><button class="btn ghost" id="regrow" title="모든 기록을 처음부터 다시 묶어요">처음부터 다시</button><button class="btn" id="grow">가지 잇기</button></div>
     </div>
+    <div class="tools">
+      <input id="treeQ" type="search" placeholder="트리에서 찾기" aria-label="트리에서 찾기">
+      <select id="treePeriod" aria-label="기간"><option value="">전체 기간</option><option value="30">최근 30일</option><option value="7">최근 7일</option></select>
+      <span class="zoom"><button class="btn ghost" id="zOut" aria-label="축소">−</button><button class="btn ghost" id="zReset" aria-label="원래 크기">100%</button><button class="btn ghost" id="zIn" aria-label="확대">+</button></span>
+    </div>
     <div class="demo" id="demo" hidden>예시 숲이에요. 첫 기록을 남기면 내 숲으로 바뀝니다.</div>
     <div class="suggest" id="suggest"></div>
     <div class="scroll" id="treeWrap"><svg id="tree" role="img" aria-label="깨달음 스킬트리"></svg></div>
@@ -153,11 +158,34 @@
   <div class="shelfgrid" id="shelfGrid"></div>
 </div></section>
 
+<section class="band" id="dataBand" style="padding-top:8px"><div class="wrap">
+  <h2>내 데이터</h2>
+  <p class="sub" style="margin-top:0">언제든 내 기록을 파일로 가져갈 수 있어요. 다른 기기나 다른 앱으로 옮길 때도 써요.</p>
+  <div class="quick">
+    <button class="btn ghost" id="exMd">Markdown으로 내보내기</button>
+    <button class="btn ghost" id="exCsv">CSV(엑셀)로 내보내기</button>
+    <button class="btn" id="exJson">전체 백업 (JSON)</button>
+    <label class="btn ghost filebtn">백업·CSV 가져오기<input type="file" id="imFile" accept=".json,.csv,application/json,text/csv"></label>
+  </div>
+  <p class="hint">CSV로 가져올 때는 ‘내용’ 열이 꼭 있어야 하고, ‘책’, ‘지은이’, ‘종류’, ‘날짜’ 열은 있으면 함께 읽어요.</p>
+  <h3 class="shelfh" style="font-size:18px">AI 사용량</h3>
+  <div class="quick"><button class="btn ghost" id="usageBtn">이번 달 사용량 보기</button></div>
+  <div id="usage"></div>
+</div></section>
+
 <aside class="drawer" id="drawer" aria-label="기록 자세히"></aside>
 <div class="modal" id="modal" hidden><div class="mbox card" role="dialog" aria-modal="true" id="mbox"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<div class="undo" id="undo" role="status" hidden></div>
 
 <script src="config.js"></script>
-<script src="app.js"></script>
+<script src="js/core.js"></script>
+<script src="js/store.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/reader.js"></script>
+<script src="js/features.js"></script>
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

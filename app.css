@@ -168,3 +168,17 @@ textarea{min-height:120px;resize:vertical;font-family:"Gowun Batang",serif;font-
 .seg3{grid-template-columns:repeat(3,1fr)}
 .coachup{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px;background:#ffd27a33;border:1px solid #ffd27a88;border-radius:14px;padding:12px 16px;font-size:15px}
 @media(max-width:700px){.coachbar{grid-template-columns:minmax(0,1fr)}}
+
+/* --- 되돌리기·트리 도구·연결 이유 --- */
+.undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 18px;border-radius:14px;font-size:14px;z-index:31;display:flex;gap:12px;align-items:center;max-width:92vw;box-shadow:0 10px 30px #0005}
+.undo .btn{min-height:38px;color:var(--bg);border-color:#ffffff55}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;border-bottom:1px solid #ffffff14}
+.tools input,.tools select{background:#0f2c20;color:#e5f1e9;border-color:#ffffff30;min-height:38px;padding:6px 10px;width:auto}
+.tools input{flex:1 1 180px}
+.zoom{display:inline-flex;gap:4px;margin-left:auto}.zoom .btn{min-height:38px;min-width:44px;padding:0 10px;color:#e5f1e9;border-color:#ffffff30}
+#treeWrap.panning{cursor:grabbing}
+.bhead{cursor:pointer}.bhead:hover text{text-decoration:underline}
+.rel .why{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.rel .fb{display:flex;gap:6px;margin-top:6px}.rel .fb .btn{min-height:32px;font-size:13px;padding:0 10px}
+.rel .ok{color:var(--leaf);font-size:12px;font-weight:700}
+.cand.dup{opacity:.6}.cand .dupl{font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;color:var(--accent);display:block}

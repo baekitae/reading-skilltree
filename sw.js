@@ -1,6 +1,7 @@
 // 독서 스킬트리 서비스 워커: 앱 설치(공유 대상 등록)와 오프라인 화면 캐시
-const CACHE = 'rst-v3';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'rst-v4';
+const SHELL = ['./', 'index.html', 'app.css', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
+  ...['core', 'store', 'tree', 'notes', 'reader', 'features', 'data', 'main'].map(f => `js/${f}.js`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
