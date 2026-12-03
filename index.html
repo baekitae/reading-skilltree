@@ -4,17 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>독서 스킬트리</title>
-<meta name="theme-color" content="#0c2219">
+<meta name="theme-color" content="#f3ede0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1a13" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header class="band top"><div class="wrap">
-  <div><h1>독서 스킬트리</h1><p class="sub">밑줄 그은 문장과 깨달음이 숲을 이루며 자라는 곳</p></div>
+<header class="appbar"><div class="wrap">
+  <a class="brand" href="#forest"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg><span>독서 스킬트리</span></a>
+  <nav class="tabbar" aria-label="주요 메뉴"><a href="#forest" data-tab="forest"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg><span>숲</span></a><a href="#shelf" data-tab="shelf"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.4.9-3.4 14.1-3.4-.9z"/></svg><span>서재</span></a><a href="#read" data-tab="read"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg><span>읽기</span></a><a href="#write" data-tab="write"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>글쓰기</span></a><a href="#discover" data-tab="discover"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>발견</span></a></nav>
   <div class="stats" id="stats"></div>
+  <a class="me" href="#me" data-tab="me" aria-label="나: 설정과 내 데이터">나</a>
 </div></header>
 
 <div class="band login" id="login" hidden><div class="wrap card">
@@ -23,8 +26,8 @@
   <form class="searchrow" id="loginForm"><input id="loginEmail" type="email" placeholder="이메일 주소" required aria-label="이메일"><button class="btn">로그인 링크 받기</button></form>
 </div></div>
 
+<div class="panel" data-panel="forest" hidden>
 <section class="band revisitBand" id="revisit" hidden></section>
-
 <main class="band stage" style="padding-top:12px"><div class="wrap">
   <section class="card" aria-labelledby="ct">
     <h2 id="ct" class="h3">오늘의 기록</h2>
@@ -48,7 +51,7 @@
   <section class="board" aria-label="스킬트리">
     <div class="tabs scroll" id="tabs" role="tablist"></div>
     <div class="bar">
-      <div class="legend"><span><i style="background:#5fe0a0"></i>Lv1 첫 깨달음</span><span><i style="background:#c3ec6a"></i>Lv2 깊어짐</span><span><i style="background:#ff8a5c"></i>Lv3 적용</span><span><i style="background:#fff3d6"></i>Lv4 통합</span><span><i class="fuse"></i>융합</span></div>
+      <div class="legend"><span><i class="l1"></i>Lv1 첫 깨달음</span><span><i class="l2"></i>Lv2 깊어짐</span><span><i class="l3"></i>Lv3 적용</span><span><i class="l4"></i>Lv4 통합</span><span><i class="fuse"></i>융합</span></div>
       <div class="barbtns"><button class="btn ghost" id="mapCard">공유 카드</button><button class="btn ghost" id="regrow" title="모든 기록을 처음부터 다시 묶어요">처음부터 다시</button><button class="btn" id="grow">가지 잇기</button></div>
     </div>
     <div class="tools">
@@ -62,7 +65,53 @@
     <div class="status" id="status"></div>
   </section>
 </div></main>
+</div>
 
+<div class="panel" data-panel="shelf" hidden>
+<section class="band" id="shelf"><div class="wrap">
+  <h2>나의 서재</h2>
+  <form class="addbook" id="bForm">
+    <div><label for="bTitle">책 제목</label><input id="bTitle" required></div>
+    <div><label for="bAuthor">지은이</label><input id="bAuthor"></div>
+    <div><label for="bCover">표지 사진</label><input id="bCover" type="file" accept="image/*"></div>
+    <button class="btn">책 꽂기</button>
+  </form>
+  <div class="quick">
+    <label class="btn ghost filebtn">표지 사진으로 자동 등록<input type="file" id="bPhoto" accept="image/*"></label>
+    <button class="btn ghost" type="button" id="bSearch">제목으로 표지 찾기</button>
+    <span class="hint" id="coverHint"></span>
+  </div>
+  <div class="coverResults" id="coverResults"></div>
+  <h3 class="shelfh">읽는 중</h3>
+  <div class="shelfgrid reading" id="shelfGrid"></div>
+  <div id="wishWrap"></div>
+  <div id="doneWrap"></div>
+</div></section>
+</div>
+
+<div class="panel" data-panel="read" hidden>
+<section class="band" id="readerBand" style="padding-top:8px"><div class="wrap">
+  <div class="head-row"><h2>읽기</h2>
+    <div class="readtools">
+      <label class="btn ghost filebtn">EPUB·PDF 열기<input type="file" id="readFile" accept=".epub,.pdf,application/epub+zip,application/pdf"></label>
+      <select id="readStored" aria-label="저장된 책 열기"></select>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:0">복제 방지(DRM)가 없는 EPUB·PDF를 열고, 문장을 드래그해 바로 밑줄이나 깨달음으로 저장해요. 교보·리디 등에서 산 책은 해당 앱에서 밑줄을 공유해 붙여넣어 주세요.</p>
+  <div class="reader" id="reader" hidden>
+    <div class="rbar"><button class="btn ghost" id="rPrev" aria-label="이전 쪽">이전</button><span id="rPos" class="rpos"></span><button class="btn ghost" id="rNext" aria-label="다음 쪽">다음</button>
+      <select id="rBook" aria-label="연결된 책"></select><button class="btn ghost" id="rClose">닫기</button></div>
+    <div class="rview" id="rView"></div>
+    <div class="selbar" id="selBar" hidden>
+      <p class="selq" id="selText"></p>
+      <textarea id="selMemo" placeholder="이 문장에서 얻은 깨달음 (비워 두면 밑줄만 저장)" hidden></textarea>
+      <div class="selbtns"><button class="btn" id="selQuote">밑줄 저장</button><button class="btn ghost" id="selInsight">깨달음 메모</button><button class="btn ghost" id="selCancel">취소</button></div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<div class="panel" data-panel="write" hidden>
 <section class="band" id="writeBand" style="padding-top:8px"><div class="wrap">
   <h2>글로 정리하기</h2>
   <p class="sub" style="margin-top:0">가지 하나를 골라 직접 글을 쓰면 그 가지의 <b>Lv4 통합 스킬</b>이 돼요. AI는 대신 써 주지 않고 질문과 피드백만 줘요.</p>
@@ -89,33 +138,9 @@
     </div>
   </div>
 </div></section>
+</div>
 
-<section class="band" id="questBand" style="padding-top:8px"><div class="wrap">
-  <div class="head-row"><h2>다음 책 퀘스트</h2><button class="btn" id="qGet">퀘스트 받기</button></div>
-  <p class="sub" style="margin-top:0">내 트리의 빈자리를 채울 책이에요. <b>강화</b>는 가지를 더 깊게, <b>개척</b>은 새 숲과 융합을, <b>도전</b>은 더 높은 수준이나 반대 관점을 열어요.</p>
-  <div class="quests" id="quests"></div>
-</div></section>
-
-<section class="band" id="readerBand" style="padding-top:8px"><div class="wrap">
-  <div class="head-row"><h2>읽기</h2>
-    <div class="readtools">
-      <label class="btn ghost filebtn">EPUB·PDF 열기<input type="file" id="readFile" accept=".epub,.pdf,application/epub+zip,application/pdf"></label>
-      <select id="readStored" aria-label="저장된 책 열기"></select>
-    </div>
-  </div>
-  <p class="sub" style="margin-top:0">복제 방지(DRM)가 없는 EPUB·PDF를 열고, 문장을 드래그해 바로 밑줄이나 깨달음으로 저장해요. 교보·리디 등에서 산 책은 해당 앱에서 밑줄을 공유해 붙여넣어 주세요.</p>
-  <div class="reader" id="reader" hidden>
-    <div class="rbar"><button class="btn ghost" id="rPrev" aria-label="이전 쪽">이전</button><span id="rPos" class="rpos"></span><button class="btn ghost" id="rNext" aria-label="다음 쪽">다음</button>
-      <select id="rBook" aria-label="연결된 책"></select><button class="btn ghost" id="rClose">닫기</button></div>
-    <div class="rview" id="rView"></div>
-    <div class="selbar" id="selBar" hidden>
-      <p class="selq" id="selText"></p>
-      <textarea id="selMemo" placeholder="이 문장에서 얻은 깨달음 (비워 두면 밑줄만 저장)" hidden></textarea>
-      <div class="selbtns"><button class="btn" id="selQuote">밑줄 저장</button><button class="btn ghost" id="selInsight">깨달음 메모</button><button class="btn ghost" id="selCancel">취소</button></div>
-    </div>
-  </div>
-</div></section>
-
+<div class="panel" data-panel="discover" hidden>
 <section class="band" id="search" style="padding-top:8px"><div class="wrap">
   <h2>주제로 찾기</h2>
   <p class="sub" style="margin-top:0">궁금한 영역을 입력하면 숲을 가로질러 관련 기록을 모으고 생각의 흐름을 정리해 드려요.</p>
@@ -123,7 +148,11 @@
   <div class="topics" id="topics"></div>
   <div class="answer" id="answer"></div>
 </div></section>
-
+<section class="band" id="questBand" style="padding-top:8px"><div class="wrap">
+  <div class="head-row"><h2>다음 책 퀘스트</h2><button class="btn" id="qGet">퀘스트 받기</button></div>
+  <p class="sub" style="margin-top:0">내 트리의 빈자리를 채울 책이에요. <b>강화</b>는 가지를 더 깊게, <b>개척</b>은 새 숲과 융합을, <b>도전</b>은 더 높은 수준이나 반대 관점을 열어요.</p>
+  <div class="quests" id="quests"></div>
+</div></section>
 <section class="band" id="reportBand" style="padding-top:8px"><div class="wrap">
   <div class="head-row"><h2 id="rpTitle">이번 달 성장</h2>
     <div class="barbtns"><button class="btn ghost" id="rpPrev" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" id="rpNext" aria-label="다음 달">다음 달 ›</button><button class="btn ghost" id="rpCard">공유 카드</button></div></div>
@@ -132,33 +161,21 @@
   <div class="quick"><button class="btn ghost" id="rpAI">AI와 한 달 돌아보기</button></div>
   <p class="lead" id="rpAIText"></p>
 </div></section>
+</div>
 
+<div class="panel" data-panel="me" hidden>
+<section class="band" id="themeBand"><div class="wrap">
+  <h2>나</h2>
+  <p class="sub" style="margin-top:0">화면 옷, 숲과 가지 관리, 내 데이터를 여기서 다뤄요.</p>
+  <h3 class="shelfh" style="font-size:18px">화면</h3>
+  <div class="seg seg3" id="themeSeg" role="group" aria-label="화면 테마" style="max-width:520px;margin-top:10px"><button type="button" data-theme-set="auto">자동</button><button type="button" data-theme-set="light">낮 · 종이 노트</button><button type="button" data-theme-set="dark">밤 · 밤의 숲</button></div>
+  <p class="hint">자동은 기기의 다크 모드 설정을 따라요.</p>
+</div></section>
 <section class="band" id="forestBand" style="padding-top:8px"><div class="wrap">
   <h2>숲과 가지</h2>
   <p class="sub" style="margin-top:0">이름을 눌러 바꿀 수 있어요. 기록을 다른 가지로 옮기려면 트리에서 노드를 끌어다 놓거나, 노드를 눌러 위치를 고르세요.</p>
   <div id="forestList"></div>
 </div></section>
-
-<section class="band" id="shelf"><div class="wrap">
-  <h2>나의 서재</h2>
-  <form class="addbook" id="bForm">
-    <div><label for="bTitle">책 제목</label><input id="bTitle" required></div>
-    <div><label for="bAuthor">지은이</label><input id="bAuthor"></div>
-    <div><label for="bCover">표지 사진</label><input id="bCover" type="file" accept="image/*"></div>
-    <button class="btn">책 꽂기</button>
-  </form>
-  <div class="quick">
-    <label class="btn ghost filebtn">표지 사진으로 자동 등록<input type="file" id="bPhoto" accept="image/*"></label>
-    <button class="btn ghost" type="button" id="bSearch">제목으로 표지 찾기</button>
-    <span class="hint" id="coverHint"></span>
-  </div>
-  <div class="coverResults" id="coverResults"></div>
-  <h3 class="shelfh">읽는 중</h3>
-  <div class="shelfgrid reading" id="shelfGrid"></div>
-  <div id="wishWrap"></div>
-  <div id="doneWrap"></div>
-</div></section>
-
 <section class="band" id="dataBand" style="padding-top:8px"><div class="wrap">
   <h2>내 데이터</h2>
   <p class="sub" style="margin-top:0">언제든 내 기록을 파일로 가져갈 수 있어요. 다른 기기나 다른 앱으로 옮길 때도 써요.</p>
@@ -173,6 +190,7 @@
   <div class="quick"><button class="btn ghost" id="usageBtn">이번 달 사용량 보기</button></div>
   <div id="usage"></div>
 </div></section>
+</div>
 
 <aside class="drawer" id="drawer" aria-label="기록 자세히"></aside>
 <div class="modal" id="modal" hidden><div class="mbox card" role="dialog" aria-modal="true" id="mbox"></div></div>
@@ -190,6 +208,7 @@
 <script src="js/data.js"></script>
 <script src="js/shelf.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/tabs.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

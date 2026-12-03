@@ -6,7 +6,7 @@ const R={type:null,bookId:null,fileRef:null,book:null,rendition:null,doc:null,nu
 const LIB={jszip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',epub:'https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js',pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'};
 async function openFile(file,bookId,ref){
   const name=file.name||'';const isPdf=/\.pdf$/i.test(name)||file.type==='application/pdf';
-  closeReader();$('#reader').hidden=false;$('#rView').innerHTML='<p class="hint" style="padding:20px">책을 여는 중… (처음 한 번은 조금 걸려요)</p>';$('#readerBand').scrollIntoView({behavior:'smooth'});
+  closeReader();$('#reader').hidden=false;$('#rView').innerHTML='<p class="hint" style="padding:20px">책을 여는 중… (처음 한 번은 조금 걸려요)</p>';goTo('#readerBand');
   try{const ab=await file.arrayBuffer();isPdf?await openPdf(ab,name,bookId):await openEpub(ab,name,bookId);
     if(!ref&&R.bookId){const bk=S.books.find(b=>b.id===R.bookId);if(bk&&!(bk.file&&bk.file.ref)){try{ref=await B.upload(file,name);if(ref){bk.file={kind:isPdf?'pdf':'epub',ref,name};render();await saveBook(bk);toast('책 파일을 저장했어요. 다음엔 ‘저장된 책 열기’로 이어 읽어요.')}}catch(e){}}}
     R.fileRef=ref||null;
@@ -64,9 +64,9 @@ async function saveSel(withMemo){
 async function gotoNote(id){
   const n=S.notes.find(x=>x.id===id);if(!n||!n.loc)return;$('#drawer').classList.remove('open');
   const want=n.loc.cfi?'epub':'pdf';
-  if(R.bookId!==n.bookId||R.type!==want){const bk=S.books.find(b=>b.id===n.bookId);if(!(bk&&bk.file&&bk.file.ref)){toast('‘읽기’에서 이 책 파일을 다시 열어 주세요.');$('#readerBand').scrollIntoView({behavior:'smooth'});return}
+  if(R.bookId!==n.bookId||R.type!==want){const bk=S.books.find(b=>b.id===n.bookId);if(!(bk&&bk.file&&bk.file.ref)){toast('‘읽기’에서 이 책 파일을 다시 열어 주세요.');goTo('#readerBand');return}
     try{const blob=await B.fetchFile(bk.file.ref);await openFile(new File([blob],bk.file.name||('book.'+bk.file.kind),{type:blob.type}),bk.id,bk.file.ref)}catch(e){toast('저장된 파일을 열지 못했어요.');return}}
-  $('#readerBand').scrollIntoView({behavior:'smooth'});
+  goTo('#readerBand');
   if(n.loc.cfi&&R.rendition)R.rendition.display(n.loc.cfi);else if(n.loc.page&&R.doc)pdfPage(+n.loc.page);
 }
 let selT=null;

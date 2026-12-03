@@ -273,7 +273,7 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-cstyle],[d
 document.addEventListener('click',e=>{const t=e.target.closest('[data-wformat],[data-qadd],[data-qskip],[data-wish],[data-rvkeep],[data-rvchange],[data-rvnext],[data-card-note]');if(!t)return;const d=t.dataset;
   if(d.wformat){W.format=d.wformat;saveDraft();renderWrite()}
   else if(d.qadd)questAdd(+d.qadd);else if(d.qskip)questSkip(+d.qskip);
-  else if(d.wish){$('#fBook').value=d.wish;setKind('insight');$('#fText').focus();$('.stage').scrollIntoView({behavior:'smooth'})}
+  else if(d.wish){try{localStorage.setItem('rst-lastbook',d.wish)}catch(e){}openQuick()}
   else if(d.rvkeep)rvKeep(d.rvkeep);else if(d.rvchange)rvChange(d.rvchange);else if('rvnext' in d){rvSkip++;renderRevisit()}
   else if(d.cardNote){closeModal();makeCard('note',d.cardNote)}});
 loadDraft();

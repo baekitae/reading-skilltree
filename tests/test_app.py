@@ -78,13 +78,19 @@ def page(browser, base_url, monkeypatch):
     ctx.close()
 
 
+def tab(pg, name):
+    pg.click(f"a[data-tab={name}]")
+
+
 def add_book(pg, title):
+    tab(pg, "shelf")
     pg.fill("#bTitle", title)
     pg.click("#bForm .btn")
     expect(pg.locator("#shelfGrid")).to_contain_text(title)
 
 
 def add_note(pg, text, kind="insight"):
+    tab(pg, "forest")
     pg.click("#kQ" if kind == "quote" else "#kI")
     pg.fill("#fText", text)
     pg.click("#save")
@@ -163,6 +169,7 @@ def test_link_reason_and_reject(page):
 
 def test_book_edit_and_delete(page):
     seed(page, STATE)
+    tab(page, "shelf")
     page.click("#shelfGrid [data-book=b2]")
     page.fill("#ebTitle", "돈의 심리학")
     page.click("[data-bsave]")
@@ -174,6 +181,7 @@ def test_book_edit_and_delete(page):
 
 def test_export_import_roundtrip(page, tmp_path):
     seed(page, STATE)
+    tab(page, "me")
     with page.expect_download() as d:
         page.click("#exJson")
     path = tmp_path / "backup.json"
@@ -188,6 +196,7 @@ def test_export_import_roundtrip(page, tmp_path):
     assert "## 마음" in d3.value.path().read_text()
     page.evaluate("()=>localStorage.clear()")
     page.reload()
+    tab(page, "me")
     page.set_input_files("#imFile", str(path))
     page.click("#impOk")
     expect(page.locator("#stats")).to_contain_text("기록 3개")
@@ -208,6 +217,7 @@ def test_tree_tools(page):
 
 def test_write_lv4(page):
     seed(page, STATE)
+    tab(page, "write")
     page.click("[data-wformat=principle]")
     page.fill("#wTitle", "통제할 것만 통제한다")
     page.fill("#wBody", "바꿀 수 없는 것은 내려놓고 기준을 미리 적는다.")
@@ -217,6 +227,7 @@ def test_write_lv4(page):
 
 @pytest.mark.skipif(not LIB_DIR and os.environ.get("NO_NET") == "1", reason="CDN 없음")
 def test_reader_pdf_and_epub(page):
+    tab(page, "read")
     page.set_input_files("#readFile", str(HERE / "test.pdf"))
     page.wait_for_selector(".textLayer span", timeout=30000)
     page.evaluate("()=>{const s=document.querySelector('.textLayer span');const r=document.createRange();r.selectNodeContents(s);getSelection().removeAllRanges();getSelection().addRange(r)}")
@@ -230,6 +241,7 @@ def test_reader_pdf_and_epub(page):
 
 def test_mark_done_bookshelf(page):
     seed(page, STATE)
+    tab(page, "shelf")
     page.click("[data-bdone=b1]")
     page.fill("#dnLine", "통제할 수 있는 것에만 마음을 쓴다")
     page.click("#dnOk")
@@ -246,7 +258,7 @@ def test_mark_done_bookshelf(page):
 
 def test_quick_record_with_page(page):
     seed(page, STATE)
-    page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+    tab(page, "discover")
     expect(page.locator("#fab")).to_be_visible()
     page.click("#fab")
     page.fill("#qPage", "42쪽")
@@ -254,8 +266,25 @@ def test_quick_record_with_page(page):
     page.fill("#qText", "고요는 바깥이 아니라 안에서 온다")
     page.click("#qSave")
     expect(page.locator("#stats")).to_contain_text("기록 4개")
+    tab(page, "forest")
     note = page.evaluate("()=>JSON.parse(localStorage.getItem('rst-v2')).notes.pop()")
     assert note["kind"] == "quote" and note["loc"]["page"] == "42"
     page.click("#tabs button:has-text('연결 전')")
     page.locator(".node").first.click()
     expect(page.locator("#drawer")).to_contain_text("42쪽")
+
+
+def test_tabs_and_theme(page):
+    seed(page, STATE)
+    for name, sel in [("shelf", "#shelf"), ("read", "#readerBand"), ("write", "#writeBand"), ("discover", "#search"), ("me", "#dataBand"), ("forest", ".board")]:
+        tab(page, name)
+        expect(page.locator(sel)).to_be_visible()
+        assert page.evaluate("location.hash") == "#" + name
+    page.goto(page.url.split("#")[0] + "#shelf")
+    expect(page.locator("#shelf")).to_be_visible()
+    tab(page, "me")
+    page.click("[data-theme-set=dark]")
+    assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+    page.click("[data-theme-set=light]")
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
+    tab(page, "forest")

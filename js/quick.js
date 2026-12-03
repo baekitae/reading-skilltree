@@ -11,7 +11,7 @@ function lastBook(){let id='';try{id=localStorage.getItem('rst-lastbook')||''}ca
 function rememberBook(id){try{localStorage.setItem('rst-lastbook',id)}catch(e){}}
 let QK='insight';
 function openQuick(){
-  if(!S.books.length){toast('먼저 서재에 책을 한 권 꽂아 주세요.');$('#shelf').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#bTitle').focus(),400);return}
+  if(!S.books.length){toast('먼저 서재에 책을 한 권 꽂아 주세요.');goTo('#shelf');setTimeout(()=>$('#bTitle').focus(),400);return}
   const sel=lastBook();const groups=[['읽는 중',b=>b.status!=='done'&&b.status!=='want'],['읽을 책',b=>b.status==='want'],['다 읽은 책',b=>b.status==='done']];
   const opts=groups.map(([t,f])=>{const bs=S.books.filter(f);return bs.length?`<optgroup label="${t}">${bs.map(b=>`<option value="${esc(b.id)}"${b.id===sel?' selected':''}>${esc(b.title)}</option>`).join('')}</optgroup>`:''}).join('');
   $('#modal').classList.add('sheet');

@@ -21,15 +21,33 @@ function coverHTML(b,i){return `<div class="cover" style="background:linear-grad
 /* =========================================================
    그리기: 전체 지도 / 숲 / 연결 전
    ========================================================= */
+/* ---------- 테마별 트리 색 ---------- */
+function PAL(){
+  if(typeof isDark==='function'&&!isDark())return {dark:false,stroke:'#2a3a32',fill:t=>['#cfe3d2','#cfe3d2','#e3e6b8','#f0c9b3','#f3d98f'][t],ring:()=>'#2a3a32',glyph:()=>'#2a3a32',badge:()=>'#1d2a24',badgeTxt:'#fbf8f1',
+    label:'#1d2a24',labelFont:'Nanum Pen Script, cursive',labelSize:19,head:'#1d2a24',sub:'#6b665a',lane:'#2a3a32',laneOp:[.03,.05],same:'#2a3a32',sameOp:.8,sameW:2.2,cross:'#2a3a32',tension:'#b5552f',fuse:'#b5552f',dot:'#2a3a32',fuseDot:'#b5552f',
+    isl:['#fbf8f1','#efe6d3'],islName:'#1d2a24',islStroke:()=>'#2a3a32',islText:t=>'#1d2a24',brs:'#6b665a',labelBg:'#fbf8f1',fresh:'#b5552f',empty:'#6b665a',glow:false};
+  return {dark:true,stroke:null,fill:()=>'#0f2c20',ring:t=>TIER[t],glyph:t=>TIER[t],badge:t=>TIER[t],badgeTxt:'#0b1a13',
+    label:'#e5f1e9',labelFont:'IBM Plex Sans KR, sans-serif',labelSize:13,head:'#e5f1e9',sub:'#7f9c8c',lane:'#ffffff',laneOp:[.025,.045],same:'#5fe0a0',sameOp:.75,sameW:3,cross:'#c3ec6a',tension:'#ff8a5c',fuse:GOLD,dot:'#c9ffe6',fuseDot:'#ffe3a3',
+    isl:['#1f5a40','#0f2c20'],islName:'#fff',islStroke:t=>TIER[t],islText:t=>TIER[t],brs:'#93ab9d',labelBg:'#0c2219',fresh:'#ff8a5c',empty:'#a9c4b5',glow:true};
+}
+const reducedMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 지난번 그린 것과 비교해 새로 생긴 연결·노드만 자라나게 */
+let DRAWN=null;
+function diffDrawn(view,linkKeys,nodeIds){const prev=DRAWN&&DRAWN.view===view?DRAWN:null;DRAWN={view,links:new Set(linkKeys),nodes:new Set(nodeIds)};
+  if(!prev||reducedMotion())return {links:new Set(),nodes:new Set()};return {links:new Set(linkKeys.filter(k=>!prev.links.has(k))),nodes:new Set(nodeIds.filter(k=>!prev.nodes.has(k)))}}
+let sigN=0;
+function signal(d,color,r,slow){if(reducedMotion()||sigN>=40)return '';sigN++;const dur=(slow?4.2:3)+((sigN*37)%17)/10;const b=((sigN*53)%30)/10;
+  return `<circle r="${r}" fill="${color}" aria-hidden="true" opacity="0"><animateMotion dur="${dur}s" begin="${b}s" repeatCount="indefinite" path="${d}"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.15;.8;1" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/></circle>`}
+
 function drawTree(){
-  const V=view(),M=model(V),svg=$('#tree');const W0=Math.max(320,$('#treeWrap').clientWidth);
+  const V=view(),M=model(V),svg=$('#tree');const W0=Math.max(320,$('#treeWrap').clientWidth);const P=PAL();sigN=0;
   const valid=UI.view==='map'||(UI.view==='fresh'&&M.fresh.length)||M.forests.some(f=>f.id===UI.view);if(!valid)UI.view='map';
   const hi=hiSet(V,M);
   LAY=null;
-  if(!M.forests.length&&!M.fresh.length){svg.setAttribute('width',W0);svg.setAttribute('height',440);svg.removeAttribute('viewBox');svg.innerHTML=`<text x="32" y="80" fill="#a9c4b5" font-size="15">아직 기록이 없어요. 첫 문장을 남겨 보세요.</text>`;return}
-  if(UI.view==='map')return drawMap(svg,M,V,W0,hi);
-  if(UI.view==='fresh')return drawFresh(svg,M,V,W0,hi);
-  drawForest(svg,M,V,W0,hi,M.forests.find(f=>f.id===UI.view));
+  if(!M.forests.length&&!M.fresh.length){svg.setAttribute('width',W0);svg.setAttribute('height',440);svg.removeAttribute('viewBox');svg.innerHTML=`<text x="32" y="80" fill="${P.empty}" font-size="15">아직 기록이 없어요. 첫 문장을 남겨 보세요.</text>`;return}
+  if(UI.view==='map')return drawMap(svg,M,V,W0,hi,P);
+  if(UI.view==='fresh')return drawFresh(svg,M,V,W0,hi,P);
+  drawForest(svg,M,V,W0,hi,M.forests.find(f=>f.id===UI.view),P);
 }
 function setSize(svg,W,H){const z=UI.zoom||1;svg.setAttribute('width',Math.round(W*z));svg.setAttribute('height',Math.round(H*z));svg.setAttribute('viewBox',`0 0 ${W} ${H}`)}
 /* 강조할 기록: 검색 결과·책 필터·트리 찾기·기간을 모두 겹쳐서 */
@@ -41,40 +59,42 @@ function hiSet(V,M){
   if(UI.period){const lim=new Date(Date.now()-UI.period*864e5);const ls=lim.getFullYear()+'-'+String(lim.getMonth()+1).padStart(2,'0')+'-'+String(lim.getDate()).padStart(2,'0');and(V.notes.filter(n=>(n.date||'')>=ls).map(n=>n.id))}
   return set;
 }
-function drawMap(svg,M,V,W,hi){
+function drawMap(svg,M,V,W,hi,P){
   const isl=M.forests.map(f=>{const nodes=f.branches.flatMap(b=>b.nodes);return {id:f.id,name:f.name,count:nodes.length,max:Math.max(...nodes.map(n=>n.tier)),brs:f.branches.map(b=>b.name),ids:new Set(nodes.map(n=>n.id))}});
   if(M.fresh.length)isl.push({id:'fresh',name:'연결 전',count:M.fresh.length,max:1,brs:['가지 잇기를 기다리는 기록'],ids:new Set(M.fresh.map(n=>n.id)),fresh:true});
   const cols=Math.max(1,Math.min(isl.length,Math.floor(W/250)));const cw=W/cols,ch=290;const rows=Math.ceil(isl.length/cols);
   isl.forEach((s,i)=>{const r=Math.floor(i/cols),c=i%cols;const inRow=Math.min(cols,isl.length-r*cols);const off=(W-inRow*cw)/2;s.x=off+cw*(c+.5);s.y=ch*r+150;s.r=52+Math.min(36,s.count*3)});
   const H=Math.max(440,rows*ch+40);setSize(svg,W,H);
-  let g=`<defs><radialGradient id="ig" cx="40%" cy="35%"><stop offset="0" stop-color="#1f5a40"/><stop offset="1" stop-color="#0f2c20"/></radialGradient></defs>`;
+  let g=`<defs><radialGradient id="ig" cx="40%" cy="35%"><stop offset="0" stop-color="${P.isl[0]}"/><stop offset="1" stop-color="${P.isl[1]}"/></radialGradient></defs>`;
   const pair={};for(const l of M.links)if(l.type==='융합'){const a=M.place[l.from].f,c=M.place[l.to].f;const k=[a,c].sort().join('|');pair[k]=(pair[k]||0)+1}
+  const nd=diffDrawn('map',Object.keys(pair),isl.map(s=>s.id));
   let lab='';let pi=0;
   for(const k in pair){const [a,c]=k.split('|');const A=isl.find(s=>s.id===a),C=isl.find(s=>s.id===c);if(!A||!C)continue;
     const dx=C.x-A.x,dy=C.y-A.y,dist=Math.hypot(dx,dy)||1;const sign=Math.abs(dy)<1?-Math.sign(dx||1):(pi++%2?1:-1);const kk=(Math.abs(dy)<1?50+dist*0.3:40+dist*0.16)*sign;
-    const qx=(A.x+C.x)/2-dy/dist*kk,qy=(A.y+C.y)/2+dx/dist*kk*(dy===0?1:1)-(dy===0?0:0);const mx=(A.x+2*qx+C.x)/4,my=(A.y+2*qy+C.y)/4;
-    g+=`<path d="M${A.x},${A.y} Q${qx},${qy} ${C.x},${C.y}" fill="none" stroke="${GOLD}" stroke-width="${Math.min(8,2+pair[k])}" stroke-dasharray="2 8" stroke-linecap="round" opacity=".8"/>`;
-    lab+=`<g transform="translate(${mx},${my})"><rect x="-34" y="-13" width="68" height="26" rx="13" fill="#0c2219" stroke="${GOLD}"/><text y="5" text-anchor="middle" fill="${GOLD}" font-size="12" font-weight="700">융합 ${pair[k]}</text></g>`}
-  for(const s of isl){const col=s.fresh?'#ff8a5c':TIER[Math.min(4,s.max)];const dim=hi&&![...s.ids].some(id=>hi.has(id));
-    g+=`<g class="island${dim?' dim':''}" data-forest="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.name)} 숲 열기" transform="translate(${s.x},${s.y})">
-      <circle r="${s.r+14}" fill="${col}" opacity=".07"/><circle class="isl" r="${s.r}" fill="url(#ig)" stroke="${col}" stroke-width="2.5" ${s.fresh?'stroke-dasharray="6 6"':''}/>
-      <text y="-4" text-anchor="middle" fill="#fff" font-family="Gowun Batang,serif" font-weight="700" font-size="18">${esc(short(s.name,8))}</text>
-      <text y="18" text-anchor="middle" fill="${col}" font-size="12.5" font-weight="700">${s.count}개${s.fresh?'':' · 최고 Lv'+s.max}</text>
-      ${s.brs.slice(0,3).map((b,j)=>`<text y="${s.r+24+j*17}" text-anchor="middle" fill="#93ab9d" font-size="12.5">${esc(short(b,13))}</text>`).join('')}${s.brs.length>3?`<text y="${s.r+24+3*17}" text-anchor="middle" fill="#6f8a7b" font-size="12">외 ${s.brs.length-3}개 가지</text>`:''}</g>`}
+    const qx=(A.x+C.x)/2-dy/dist*kk,qy=(A.y+C.y)/2+dx/dist*kk;const mx=(A.x+2*qx+C.x)/4,my=(A.y+2*qy+C.y)/4;const d=`M${A.x},${A.y} Q${qx},${qy} ${C.x},${C.y}`;
+    g+=`<path class="${nd.links.has(k)?'fade-in':''}" d="${d}" fill="none" stroke="${P.fuse}" stroke-width="${Math.min(8,2+pair[k])}" stroke-dasharray="2 8" stroke-linecap="round" opacity=".8"/>`+signal(d,P.fuseDot,4,true);
+    lab+=`<g transform="translate(${mx},${my})"><rect x="-34" y="-13" width="68" height="26" rx="13" fill="${P.labelBg}" stroke="${P.fuse}"/><text y="5" text-anchor="middle" fill="${P.fuse}" font-size="12" font-weight="700">융합 ${pair[k]}</text></g>`}
+  for(const s of isl){const t=Math.min(4,s.max);const col=s.fresh?P.fresh:P.islStroke(t);const tc=s.fresh?P.fresh:P.islText(t);const dim=hi&&![...s.ids].some(id=>hi.has(id));
+    g+=`<g class="island${dim?' dim':''}" data-forest="${esc(s.id)}" tabindex="0" role="button" aria-label="${esc(s.name)} 숲 열기" transform="translate(${s.x},${s.y})"><g class="${nd.nodes.has(s.id)?'pop-in':''}">
+      <circle r="${s.r+14}" fill="${P.dark?col:P.fill(t)}" opacity="${P.dark?.07:.55}"/><circle class="isl" r="${s.r}" fill="url(#ig)" stroke="${col}" stroke-width="2.5" ${s.fresh?'stroke-dasharray="6 6"':''}/>
+      <text y="-4" text-anchor="middle" fill="${P.islName}" font-family="Gowun Batang,serif" font-weight="700" font-size="18">${esc(short(s.name,8))}</text>
+      <text y="18" text-anchor="middle" fill="${tc}" font-size="12.5" font-weight="700">${s.count}개${s.fresh?'':' · 최고 Lv'+s.max}</text>
+      ${s.brs.slice(0,3).map((b,j)=>`<text y="${s.r+24+j*17}" text-anchor="middle" fill="${P.brs}" font-size="12.5">${esc(short(b,13))}</text>`).join('')}${s.brs.length>3?`<text y="${s.r+24+3*17}" text-anchor="middle" fill="${P.brs}" font-size="12">외 ${s.brs.length-3}개 가지</text>`:''}</g></g>`}
   svg.innerHTML=g+lab;
 }
-function nodeSVG(V,M,id,x,y,tier,title,dim){
-  const n=V.notes.find(z=>z.id===id);const col=TIER[Math.min(4,Math.max(1,tier))];
+function nodeSVG(V,M,id,x,y,tier,title,dim,P,isNew){
+  const n=V.notes.find(z=>z.id===id);const t=Math.min(4,Math.max(1,tier));const ring=P.ring(t),gl=P.glyph(t);
   const fz=M.links.filter(l=>l.type==='융합'&&(l.from===id||l.to===id)).map(l=>M.place[l.from===id?l.to:l.from].fname);
-  return `<g class="node${dim?' dim':''}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(title)} 레벨 ${tier}" transform="translate(${x},${y})">
-    ${fz.length?`<circle r="31" fill="none" stroke="${GOLD}" stroke-width="2" stroke-dasharray="3 4"/>`:`<circle r="30" fill="${col}" opacity=".12"/>`}
-    <circle class="ring" r="23" fill="#0f2c20" stroke="${col}" stroke-width="2.5"/>
-    <text y="7" text-anchor="middle" fill="${col}" font-family="Gowun Batang,serif" font-size="${n&&n.kind==='quote'?26:n&&n.kind==='essay'?22:18}" font-weight="700">${n&&n.kind==='quote'?'“':n&&n.kind==='essay'?'¶':'✦'}</text>
-    <circle cx="17" cy="-17" r="9" fill="${col}"/><text x="17" y="-13" text-anchor="middle" font-size="11" font-weight="700" fill="#0b1a13">${tier}</text>
-    <text y="46" text-anchor="middle" fill="#e5f1e9" font-size="13" font-weight="500">${esc(short(title))}</text>
-    ${fz.length?`<text y="62" text-anchor="middle" fill="${GOLD}" font-size="11.5">↔ ${esc(short([...new Set(fz)].join('·'),10))}</text>`:''}</g>`;
+  return `<g class="node${dim?' dim':''}" data-id="${esc(id)}" tabindex="0" role="button" aria-label="${esc(title)} 레벨 ${tier}" transform="translate(${x},${y})"><g class="${isNew?'pop-in':''}">
+    ${fz.length?`<circle class="${P.glow?'breathe':''}" r="31" fill="none" stroke="${P.fuse}" stroke-width="2" stroke-dasharray="3 4"/>`:P.dark?`<circle r="30" fill="${ring}" opacity=".12"/>`:''}
+    ${isNew&&!reducedMotion()?`<circle r="23" fill="none" stroke="${ring}" stroke-width="2" opacity="0"><animate attributeName="r" values="23;48" dur=".9s" begin=".95s" fill="freeze"/><animate attributeName="opacity" values=".9;0" dur=".9s" begin=".95s" fill="freeze"/></circle>`:''}
+    <circle class="ring" r="23" fill="${P.fill(t)}" stroke="${ring}" stroke-width="${P.dark?2.5:2}"/>
+    <text y="7" text-anchor="middle" fill="${gl}" font-family="Gowun Batang,serif" font-size="${n&&n.kind==='quote'?26:n&&n.kind==='essay'?22:18}" font-weight="700">${n&&n.kind==='quote'?'“':n&&n.kind==='essay'?'¶':'✦'}</text>
+    <circle cx="17" cy="-17" r="9" fill="${P.badge(t)}"/><text x="17" y="-13" text-anchor="middle" font-size="11" font-weight="700" fill="${P.badgeTxt}">${tier}</text>
+    <text y="${P.dark?46:47}" text-anchor="middle" fill="${P.label}" font-family="${P.labelFont}" font-size="${P.labelSize}" font-weight="${P.dark?500:400}">${esc(short(title))}</text>
+    ${fz.length?`<text y="${P.dark?62:69}" text-anchor="middle" fill="${P.fuse}" font-size="11.5">↔ ${esc(short([...new Set(fz)].join('·'),10))}</text>`:''}</g></g>`;
 }
-function drawForest(svg,M,V,W0,hi,f){
+function drawForest(svg,M,V,W0,hi,f,P){
   const col=UI.collapsed||(UI.collapsed=new Set());const nOpen=f.branches.filter(b=>!col.has(b.id)).length||1;const nCol=f.branches.length-f.branches.filter(b=>!col.has(b.id)).length;
   const colW=Math.max(210,Math.floor((W0-40-nCol*130)/nOpen));const pos={};let maxY=0;let xAcc=20;
   f.branches.forEach((b,i)=>{const w=col.has(b.id)?130:colW;b.x0=xAcc;b.w=w;xAcc+=w;const cx=b.x0+w/2;let y=116;b.cx=cx;if(col.has(b.id)){maxY=Math.max(maxY,200);return}
@@ -87,22 +107,27 @@ function drawForest(svg,M,V,W0,hi,f){
   f.branches.forEach(b=>{if(col.has(b.id))return;const has=new Set(links.filter(l=>pos[l.from].b===pos[l.to].b).map(l=>l.to));const minT=Math.min(...b.nodes.map(x=>x.tier));
     b.nodes.forEach(n=>{if(has.has(n.id)||n.tier===minT)return;const prev=b.nodes.filter(x=>x.tier<n.tier).sort((a,c)=>c.tier-a.tier)[0];if(prev)links.push({from:prev.id,to:n.id,type:'발전'})})});
   const fzIds=new Set(M.links.filter(l=>l.type==='융합').flatMap(l=>[l.from,l.to]));
+  const nd=diffDrawn('f:'+f.id,links.map(l=>pairKey(l.from,l.to)),Object.keys(pos));
   let g='';
-  f.branches.forEach((b,i)=>{const c=col.has(b.id);g+=`<rect x="${b.x0+6}" y="12" width="${b.w-12}" height="${H-22}" rx="16" fill="#fff" opacity="${i%2?0.025:0.045}"/>
+  f.branches.forEach((b,i)=>{const c=col.has(b.id);g+=`<rect x="${b.x0+6}" y="12" width="${b.w-12}" height="${H-22}" rx="16" fill="${P.lane}" opacity="${P.laneOp[i%2]}"/>
     <g class="bhead" data-bcol="${esc(b.id)}" role="button" tabindex="0" aria-label="${esc(b.name)} 가지 ${c?'펼치기':'접기'}"><rect x="${b.x0+10}" y="22" width="${b.w-20}" height="56" fill="transparent"/>
-    <text x="${b.cx}" y="46" text-anchor="middle" fill="#e5f1e9" font-family="Gowun Batang,serif" font-weight="700" font-size="${c?14:17}">${esc(short(b.name,c?6:12))}</text>
-    <text x="${b.cx}" y="68" text-anchor="middle" fill="#7f9c8c" font-size="12">${c?'▸ 펼치기 · '+b.nodes.length+'개':b.nodes.length+'개 · 최고 Lv'+Math.max(...b.nodes.map(n=>n.tier))+' ▾'}</text></g>`});
+    <text x="${b.cx}" y="46" text-anchor="middle" fill="${P.head}" font-family="Gowun Batang,serif" font-weight="700" font-size="${c?14:17}">${esc(short(b.name,c?6:12))}</text>
+    <text x="${b.cx}" y="68" text-anchor="middle" fill="${P.sub}" font-size="12">${c?'▸ 펼치기 · '+b.nodes.length+'개':b.nodes.length+'개 · 최고 Lv'+Math.max(...b.nodes.map(n=>n.tier))+' ▾'}</text></g>`});
+  let sig='';
   for(const l of links){const a=pos[l.from],c=pos[l.to];const same=a.b===c.b;const my=(a.y+c.y)/2;const up=c.y<a.y?[c,a]:[a,c];
     const lo=fzIds.has(up[0].n.id)?70:54;const d=same?`M${up[0].x},${up[0].y+lo} C${up[0].x},${my+lo/2} ${up[1].x},${my+lo/2} ${up[1].x},${up[1].y-34}`:`M${a.x},${a.y} C${(a.x+c.x)/2},${Math.min(a.y,c.y)-50} ${(a.x+c.x)/2},${Math.min(a.y,c.y)-50} ${c.x},${c.y}`;
-    const dim=hi&&!(hi.has(l.from)&&hi.has(l.to));
-    g+=`<path d="${d}" fill="none" stroke="${l.type==='긴장'?'#ff8a5c':same?'#5fe0a0':'#c3ec6a'}" stroke-width="${same?3:1.6}" stroke-dasharray="${same?'':'5 6'}" opacity="${dim?0.1:same?0.75:0.5}"/>`}
-  for(const id in pos){const p=pos[id];g+=nodeSVG(V,M,id,p.x,p.y,p.n.tier,p.n.title,hi&&!hi.has(id))}
-  svg.innerHTML=g;
+    const dim=hi&&!(hi.has(l.from)&&hi.has(l.to));const isNew=nd.links.has(pairKey(l.from,l.to));
+    const stroke=l.type==='긴장'?P.tension:same?P.same:P.cross;
+    g+=`<path class="${isNew?(same?'grow-in':'fade-in'):''}" ${isNew&&same?'pathLength="1"':''} d="${d}" fill="none" stroke="${stroke}" stroke-width="${same?P.sameW:1.6}" stroke-dasharray="${same?'':'5 6'}" stroke-linecap="round" opacity="${dim?0.1:same?P.sameOp:0.5}"/>`;
+    if(!dim)sig+=signal(d,same?P.dot:P.fuseDot,same?2.8:3.2,!same)}
+  for(const id in pos){const p=pos[id];g+=nodeSVG(V,M,id,p.x,p.y,p.n.tier,p.n.title,hi&&!hi.has(id),P,nd.nodes.has(id))}
+  svg.innerHTML=g.replace(/(<g class="node)/,sig+'$1');
 }
-function drawFresh(svg,M,V,W,hi){
+function drawFresh(svg,M,V,W,hi,P){
   const per=Math.max(1,Math.floor((W-40)/130));const rows=Math.ceil(M.fresh.length/per);const H=Math.max(440,110+rows*120);setSize(svg,W,H);
-  let g=`<text x="24" y="44" fill="#ff8a5c" font-family="Gowun Batang,serif" font-weight="700" font-size="17">아직 연결 전인 기록</text><text x="24" y="68" fill="#93ab9d" font-size="13">‘가지 잇기’를 누르거나, 노드를 눌러 직접 자리를 정해 주세요.</text>`;
-  M.fresh.forEach((n,i)=>{const r=Math.floor(i/per),c=i%per;g+=nodeSVG(V,M,n.id,24+65+c*130,130+r*120,1,short(n.text),hi&&!hi.has(n.id))});
+  const nd=diffDrawn('fresh',[],M.fresh.map(n=>n.id));
+  let g=`<text x="24" y="44" fill="${P.fresh}" font-family="Gowun Batang,serif" font-weight="700" font-size="17">아직 연결 전인 기록</text><text x="24" y="68" fill="${P.sub}" font-size="13">‘가지 잇기’를 누르거나, 노드를 눌러 직접 자리를 정해 주세요.</text>`;
+  M.fresh.forEach((n,i)=>{const r=Math.floor(i/per),c=i%per;g+=nodeSVG(V,M,n.id,24+65+c*130,130+r*120,1,short(n.text),hi&&!hi.has(n.id),P,nd.nodes.has(n.id))});
   svg.innerHTML=g;
 }
 

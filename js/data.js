@@ -163,7 +163,7 @@ async function renderUsage(){
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tedit],[data-tsave],[data-bsave],[data-bdel],[data-bfilter],[data-lok],[data-lno],[data-ndel]');if(!t)return;const d=t.dataset;
   if(d.tedit)startTextEdit(d.tedit);else if(d.tsave)saveTextEdit(d.tsave);
   else if(d.bsave)saveBookEdit(d.bsave);else if(d.bdel)deleteBook(d.bdel);
-  else if(d.bfilter){$('#drawer').classList.remove('open');UI.filterBook=d.bfilter;UI.highlight=null;render();$('.board').scrollIntoView({behavior:'smooth',block:'center'})}
+  else if(d.bfilter){$('#drawer').classList.remove('open');UI.filterBook=d.bfilter;UI.highlight=null;render();goTo('.board','center')}
   else if(d.lok){const [a,b]=d.lok.split('|');linkFeedback(a,b,true)}else if(d.lno){const [a,b]=d.lno.split('|');linkFeedback(a,b,false)}
   else if(d.ndel)deleteNote(d.ndel)});
 $('#exMd').onclick=()=>exportMarkdown();$('#exCsv').onclick=()=>exportCSV();$('#exJson').onclick=()=>exportJSON();

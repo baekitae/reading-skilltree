@@ -70,6 +70,6 @@ async function shelfCard(year){
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-bdone],[data-bwrite],[data-bread],[data-shelfcard]');if(!t)return;const d=t.dataset;
   if(d.bdone){$('#drawer').classList.remove('open');markDone(d.bdone)}
-  else if(d.bwrite){$('#fBook').value=d.bwrite;setKind('insight');$('.stage').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#fText').focus(),400)}
+  else if(d.bwrite){rememberBook(d.bwrite);openQuick()}
   else if(d.bread){const bk=S.books.find(b=>b.id===d.bread);if(bk&&bk.file){B.fetchFile(bk.file.ref).then(blob=>openFile(new File([blob],bk.file.name||('book.'+bk.file.kind),{type:blob.type}),bk.id,bk.file.ref)).catch(()=>toast('저장된 파일을 열지 못했어요.'))}}
   else if(d.shelfcard)shelfCard(d.shelfcard)});
