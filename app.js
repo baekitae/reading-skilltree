@@ -111,7 +111,7 @@ function supaBackend(){
       for(const r of data){if(r.type==='book')books.push(r.data);else if(r.type==='note')notes.push(r.data);else if(r.type==='tree')tree=r.data}
       books.sort((a,b)=>a.id.localeCompare(b.id));notes.sort((a,b)=>a.id.localeCompare(b.id));cb({books,notes,tree});
     },
-    async put(kind,o){if(!user)return;const {error}=await sb.from('rst_items').upsert({user_id:user.id,id:kind==='tree'?'tree':o.id,type:kind,data:o,updated_at:new Date().toISOString()});if(error){toast('저장 실패: '+error.message);throw error}},
+    async put(kind,o){if(!user){toast('로그인해야 저장돼요. 위쪽에서 로그인 링크를 받아 주세요.');$('#login').scrollIntoView({behavior:'smooth'});return}const {error}=await sb.from('rst_items').upsert({user_id:user.id,id:kind==='tree'?'tree':o.id,type:kind,data:o,updated_at:new Date().toISOString()});if(error){toast('저장 실패: '+error.message);throw error}},
     async del(kind,id){if(user)await sb.from('rst_items').delete().eq('user_id',user.id).eq('id',id)},
     async upload(blob,name='file'){const path=user.id+'/'+uid()+'-'+String(name).replace(/[^\w.-]/g,'_');const {error}=await sb.storage.from('rst-files').upload(path,blob,{contentType:blob.type||'application/octet-stream'});if(error)throw error;return 'sb:'+path},
     async fetchFile(ref){if(!ref.startsWith('sb:'))return (await fetch(ref)).blob();const {data,error}=await sb.storage.from('rst-files').download(ref.slice(3));if(error)throw error;return data},
