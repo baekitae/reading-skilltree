@@ -12,7 +12,7 @@ function openNote(id){
   const T=S.tree||{forests:[]};
   const locOpts=T.forests.flatMap(f=>f.branches.map(br=>`<option value="${esc(f.id+'|'+br.id)}"${P&&P.b===br.id?' selected':''}>${esc(f.name)} › ${esc(br.name)}</option>`)).join('');
   $('#drawer').innerHTML=`<button class="btn ghost close" data-close>닫기</button>
-    <span class="kind ${n.kind==='quote'?'q':''}">${n.kind==='quote'?'밑줄 그은 문장':n.kind==='essay'?'나의 글 · '+(FORMAT[n.format]||'글'):'나의 깨달음'}</span>
+    <span class="kind ${n.kind==='quote'?'q':''}">${n.kind==='quote'?'밑줄 그은 문장':n.kind==='essay'?'나의 글 · '+(FORMAT[n.format]||'글'):n.summary?'책 한 줄 정리':'나의 깨달음'}</span>
     ${P?`<h2 style="margin-top:10px">${esc(P.node.title)} <small style="font-size:15px;color:var(--leaf)">Lv${P.node.tier}</small></h2><p class="hint">${esc(P.fname)} › ${esc(P.bname)}</p>`:'<p class="hint" style="margin-top:12px">아직 연결 전</p>'}
     ${n.src?`<p class="src">“${esc(n.src)}”</p>`:''}
     <div id="tbox">${n.kind==='essay'?`<h3 class="serif" style="font-size:20px;margin:10px 0 0">${esc(n.title||'')}</h3><div class="essay">${esc(n.text)}</div>`:`<p class="quote">${esc(n.text)}</p>`}</div>

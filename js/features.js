@@ -186,11 +186,12 @@ function reportData(k){
   const fz=M.links.filter(l=>l.type==='융합'&&(ids.has(l.from)||ids.has(l.to)));
   const essays=ns.filter(n=>n.kind==='essay');
   const weeks=[0,0,0,0,0];ns.forEach(n=>{const d=+String(n.date).slice(8,10);weeks[Math.min(4,Math.floor((d-1)/7))]++});
-  return {k,ns,books:new Set(ns.map(n=>n.bookId)).size,newF,lvl,fz,essays,weeks,M,V};
+  const done=V.books.filter(b=>b.status==='done'&&monthKey(b.doneDate)===k).length;
+  return {k,ns,books:new Set(ns.map(n=>n.bookId)).size,done,newF,lvl,fz,essays,weeks,M,V};
 }
 function renderReport(){
   const k=curMonth();const D=reportData(k);const [y,m]=k.split('-');$('#rpTitle').textContent=`${y}년 ${+m}월 성장`;
-  const kp=[['기록',D.ns.length],['읽은 책',D.books],['새 숲',D.newF.length],['Lv3 이상',D.lvl.length],['융합',D.fz.length],['글',D.essays.length]];
+  const kp=[['기록',D.ns.length],['완독',D.done],['기록한 책',D.books],['새 숲',D.newF.length],['Lv3 이상',D.lvl.length],['융합',D.fz.length],['글',D.essays.length]];
   $('#rpKpis').innerHTML=kp.map(([t,v])=>`<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join('');
   const mx=Math.max(1,...D.weeks);
   $('#rpBody').innerHTML=D.ns.length?`<div class="weeks">${D.weeks.map((w,i)=>i===4&&!w?'':`<div class="wk"><span>${i+1}주차</span><i style="width:${w/mx*100}%"></i><em>${w}</em></div>`).join('')}</div>
@@ -233,9 +234,9 @@ async function makeCard(kind,id){
     const D=reportData(curMonth());const [yy,mm]=curMonth().split('-');
     x.fillStyle='#5fe0a0';x.font=`700 30px ${SAN}`;x.fillText('이번 달 독서 성장',90,150);
     x.fillStyle='#fff';x.font=`700 84px ${SER}`;x.fillText(`${yy}년 ${+mm}월`,90,260);
-    const kp=[['기록',D.ns.length],['읽은 책',D.books],['새 숲',D.newF.length],['Lv3 이상',D.lvl.length],['융합',D.fz.length],['글',D.essays.length]];
-    kp.forEach(([t,v],i)=>{const cx=90+(i%2)*460,cy=360+Math.floor(i/2)*230;x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(cx,cy,420,190,24);x.fill();x.fillStyle=['#5fe0a0','#c3ec6a','#ff8a5c','#fff3d6','#ffd27a','#5fe0a0'][i];x.font=`700 88px ${SER}`;x.fillText(String(v),cx+36,cy+110);x.fillStyle='#93ab9d';x.font=`400 32px ${SAN}`;x.fillText(t,cx+36,cy+160)});
-    if(D.newF.length){x.fillStyle='#e5f1e9';x.font=`400 34px ${SER}`;x.fillText(('새 숲: '+D.newF.map(f=>f.name).join(', ')).slice(0,34),90,1100)}
+    const kp=[['기록',D.ns.length],['완독',D.done],['기록한 책',D.books],['새 숲',D.newF.length],['Lv3 이상',D.lvl.length],['융합',D.fz.length],['글',D.essays.length]];
+    kp.forEach(([t,v],i)=>{const cx=90+(i%2)*460,cy=340+Math.floor(i/2)*190;x.fillStyle='#ffffff0d';x.beginPath();x.roundRect(cx,cy,420,165,24);x.fill();x.fillStyle=['#5fe0a0','#ffd27a','#c3ec6a','#ff8a5c','#fff3d6','#ffd27a','#5fe0a0'][i];x.font=`700 80px ${SER}`;x.fillText(String(v),cx+36,cy+96);x.fillStyle='#93ab9d';x.font=`400 30px ${SAN}`;x.fillText(t,cx+36,cy+142)});
+    if(D.newF.length){x.fillStyle='#e5f1e9';x.font=`400 34px ${SER}`;x.fillText(('새 숲: '+D.newF.map(f=>f.name).join(', ')).slice(0,34),90,1150)}
   }else{
     x.fillStyle='#5fe0a0';x.font=`700 30px ${SAN}`;x.fillText('나의 독서 숲',90,150);
     x.fillStyle='#fff';x.font=`700 72px ${SER}`;x.fillText(`숲 ${M.forests.length}개 · 기록 ${V.notes.length}개`,90,245);

@@ -123,7 +123,7 @@ function render(){
   const aiNote=B.canAI()?'':' · AI 연결이 꺼져 있어 키워드로 묶어요';
   $('#status').innerHTML=isDemo()?'섬(숲)을 눌러 들어가고, 노드를 눌러 기록을 펼쳐 보세요. 금빛 고리는 다른 숲과 이어진 융합 스킬이에요.':M.fresh.length?`<b>새 기록 ${M.fresh.length}개</b>가 연결을 기다려요${upd}${aiNote}`:`모든 기록이 숲에 이어져 있어요${upd}${aiNote}`;
   renderSuggest(M);drawTree();
-  $('#shelfGrid').innerHTML=V.books.filter(b=>b.status!=='want').length?V.books.filter(b=>b.status!=='want').map((b,i)=>`<button class="book" data-book="${esc(b.id)}" aria-pressed="${UI.filterBook===b.id}">${coverHTML(b,i)}<div class="t">${esc(b.title)}</div><div class="a">${esc(b.author||'')} · 기록 ${V.notes.filter(n=>n.bookId===b.id).length}</div></button>`).join(''):'<p class="empty">아직 꽂힌 책이 없어요.</p>';
+  renderShelf();
   renderForestList(M);
   $('#topics').innerHTML=M.forests.flatMap(f=>f.branches.map(b=>b.name)).slice(0,12).map(n=>`<button type="button" data-topic="${esc(n)}">${esc(n)}</button>`).join('');
   $('#coverHint').textContent=B.coverSearch?'':'제목으로 표지 찾기는 배포판(카카오 책 검색)에서 켜져요.';

@@ -226,3 +226,19 @@ def test_reader_pdf_and_epub(page):
     page.set_input_files("#readFile", str(HERE / "test.epub"))
     page.wait_for_selector("#rView iframe", timeout=30000)
     expect(page.locator("#rPos")).to_have_text(re.compile(r"\d+ / \d+"))
+
+
+def test_mark_done_bookshelf(page):
+    seed(page, STATE)
+    page.click("[data-bdone=b1]")
+    page.fill("#dnLine", "통제할 수 있는 것에만 마음을 쓴다")
+    page.click("#dnOk")
+    expect(page.locator("#doneWrap .spine")).to_have_count(1)
+    expect(page.locator("#doneWrap")).to_contain_text("1권")
+    assert page.locator("#shelfGrid [data-book=b1]").count() == 0
+    expect(page.locator("#stats")).to_contain_text("기록 4개")
+    page.click("#doneWrap .spine")
+    expect(page.locator("#drawer")).to_contain_text("완독")
+    page.click("[data-close]")
+    page.click("[data-shelfcard]")
+    expect(page.locator(".cardimg")).to_be_visible(timeout=5000)

@@ -52,8 +52,8 @@ function openBook(id){
   const b=S.books.find(x=>x.id===id)||view().books.find(x=>x.id===id);if(!b)return;const demo=isDemo();
   const ns=view().notes.filter(n=>n.bookId===id);const i=view().books.indexOf(b);
   $('#drawer').innerHTML=`<button class="btn ghost close" data-close>닫기</button><span class="kind">책</span>
-    <div class="meta" style="align-items:flex-start">${coverHTML(b,i)}<div><h2 style="margin:0">${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc(b.author||'')} · 기록 ${ns.length}개</p>${b.quest?`<span class="qtype ${esc(b.quest.type)}">${esc(b.quest.type)} 퀘스트${b.quest.done?' · 완료':''}</span>`:''}</div></div>
-    <button class="btn ghost" data-bfilter="${esc(id)}">트리에서 이 책 기록 보기</button>
+    <div class="meta" style="align-items:flex-start">${coverHTML(b,i)}<div><h2 style="margin:0">${esc(b.title)}</h2><p class="hint" style="margin:4px 0 0">${esc(b.author||'')} · 기록 ${ns.length}개${b.doneDate?' · '+esc(b.doneDate)+' 완독':''}</p>${b.quest?`<span class="qtype ${esc(b.quest.type)}">${esc(b.quest.type)} 퀘스트${b.quest.done?' · 완료':''}</span>`:''}</div></div>
+    <div class="quick" style="margin-top:0"><button class="btn ghost" data-bfilter="${esc(id)}">트리에서 이 책 기록 보기</button>${!demo&&b.status!=='done'?`<button class="btn" data-bdone="${esc(id)}">다 읽음</button>`:''}</div>
     ${demo?'':`<h3 style="font-size:16px;margin:22px 0 0">책 정보 고치기</h3>
     <label for="ebTitle">제목</label><input id="ebTitle" value="${esc(b.title)}" maxlength="100">
     <label for="ebAuthor">지은이</label><input id="ebAuthor" value="${esc(b.author||'')}" maxlength="60">
@@ -65,7 +65,7 @@ function openBook(id){
 }
 async function saveBookEdit(id){
   const b=S.books.find(x=>x.id===id);if(!b)return;const t=$('#ebTitle').value.trim();if(!t){toast('제목을 적어 주세요.');return}
-  b.title=t.slice(0,100);b.author=$('#ebAuthor').value.trim().slice(0,60);b.status=$('#ebStatus').value;
+  b.title=t.slice(0,100);b.author=$('#ebAuthor').value.trim().slice(0,60);b.status=$('#ebStatus').value;if(b.status==='done'&&!b.doneDate)b.doneDate=today();if(b.status!=='done')delete b.doneDate;
   const f=$('#ebCover').files[0];if(f){try{b.cover=await shrink(f)}catch(e){toast('표지 이미지를 읽지 못했어요.')}}
   render();openBook(id);await saveBook(b);toast('책 정보를 고쳤어요.');
 }

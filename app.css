@@ -182,3 +182,15 @@ textarea{min-height:120px;resize:vertical;font-family:"Gowun Batang",serif;font-
 .rel .fb{display:flex;gap:6px;margin-top:6px}.rel .fb .btn{min-height:32px;font-size:13px;padding:0 10px}
 .rel .ok{color:var(--leaf);font-size:12px;font-weight:700}
 .cand.dup{opacity:.6}.cand .dupl{font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;color:var(--accent);display:block}
+
+/* --- 서재: 읽는 중·다 읽은 책장 --- */
+.shelfgrid.reading{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.rbook{display:grid;gap:8px;align-content:start}
+.racts{display:flex;flex-wrap:wrap;gap:6px}.racts .btn{min-height:36px;font-size:13px;padding:0 10px}
+.shelfh small{font-family:"IBM Plex Sans KR",sans-serif;font-size:14px;color:var(--mute);font-weight:400}
+.year{margin-top:18px}.yhead{font-size:15px;color:var(--mute);margin-bottom:8px}.yhead b{font-family:"Gowun Batang",serif;font-size:20px;color:var(--ink)}
+.shelfrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:4px 5px;padding:12px 12px 0;border-bottom:14px solid light-dark(#8a6440,#5a3e24);border-radius:4px 4px 2px 2px;background:light-dark(#efe7da,#13261c);box-shadow:0 8px 0 -2px #0002}
+.spine{border:0;border-radius:3px 3px 1px 1px;color:#fff;cursor:pointer;padding:10px 0;display:flex;justify-content:center;box-shadow:inset -3px 0 0 #0003,inset 2px 0 0 #fff2;font-family:"Gowun Batang",serif;font-weight:700;font-size:14px;transition:transform .15s}
+.spine span{writing-mode:vertical-rl;text-orientation:mixed;overflow:hidden;max-height:100%;line-height:1.1}
+.spine:hover,.spine:focus-visible{transform:translateY(-8px)}
+@media (prefers-reduced-motion:reduce){.spine{transition:none}}
