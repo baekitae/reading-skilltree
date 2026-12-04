@@ -69,7 +69,25 @@ function supaBackend(){
     async fetchFile(ref){if(!ref.startsWith('sb:'))return (await fetch(ref)).blob();const {data,error}=await sb.storage.from('rst-files').download(ref.slice(3));if(error)throw error;return data},
     canAI:()=>!!user,canImages:()=>!!user,
     async ai(prompt,o={}){const images=await Promise.all((o.images||[]).map(blobToB64));const {data,error}=await sb.functions.invoke('rst-ai',{body:{prompt,images,tier:o.tier||'default',feature:o.feature||''}});if(error)throw error;return parseJSON(data.text)},
-    async coverSearch(q){const {data,error}=await sb.functions.invoke('rst-book-search',{body:{query:q}});if(error)throw error;return data.books||[]}};
+    async coverSearch(q){const {data,error}=await sb.functions.invoke('rst-book-search',{body:{query:q}});if(error)throw error;return data.books||[]},
+    me:()=>user&&user.id,
+    // 독서 모임: 회원만 읽고 쓸 수 있게 데이터베이스 규칙(RLS)으로 막혀 있음
+    grp:{
+      async list(){const {data,error}=await sb.from('rst_group_members').select('nickname,role,joined_at,rst_groups(*)').eq('user_id',user.id).order('joined_at',{ascending:false});if(error)throw error;return (data||[]).filter(r=>r.rst_groups).map(r=>({...r.rst_groups,myNick:r.nickname,myRole:r.role}))},
+      async create(o){const {data,error}=await sb.rpc('rst_create_group',{p_name:o.name,p_book_title:o.title,p_book_author:o.author||'',p_cover:o.cover||'',p_nickname:o.nick});if(error)throw error;return data},
+      async join(code,nick){const {data,error}=await sb.rpc('rst_join_group',{p_code:code,p_nickname:nick});if(error)throw error;return data},
+      async load(gid){const [g,m,p]=await Promise.all([sb.from('rst_groups').select('*').eq('id',gid).single(),sb.from('rst_group_members').select('user_id,nickname,role,joined_at').eq('group_id',gid).order('joined_at'),sb.from('rst_group_posts').select('*').eq('group_id',gid).order('created_at').limit(500)]);
+        for(const r of [g,m,p])if(r.error)throw r.error;const ids=p.data.map(x=>x.id);let likes=[];
+        for(let i=0;i<ids.length;i+=100){const {data,error}=await sb.from('rst_group_likes').select('post_id,user_id').in('post_id',ids.slice(i,i+100));if(error)throw error;likes=likes.concat(data||[])}
+        return {group:g.data,members:m.data||[],posts:p.data||[],likes}},
+      async post(gid,o){const {data,error}=await sb.from('rst_group_posts').insert({group_id:gid,kind:o.kind,text:o.text,page:o.page||''}).select().single();if(error)throw error;return data},
+      async delPost(id){const {error}=await sb.from('rst_group_posts').delete().eq('id',id);if(error)throw error},
+      async like(pid,on){const q=on?sb.from('rst_group_likes').insert({post_id:pid}):sb.from('rst_group_likes').delete().eq('post_id',pid).eq('user_id',user.id);const {error}=await q;if(error&&error.code!=='23505')throw error},
+      async setSummary(gid,s){const {error}=await sb.rpc('rst_set_group_summary',{p_group:gid,p_summary:s});if(error)throw error},
+      async leave(gid){const {error}=await sb.from('rst_group_members').delete().eq('group_id',gid).eq('user_id',user.id);if(error)throw error},
+      async remove(gid){const {error}=await sb.from('rst_groups').delete().eq('id',gid);if(error)throw error},
+      subscribe(gid,cb){const ch=sb.channel('grp-'+gid+'-'+uid()).on('postgres_changes',{event:'*',schema:'public',table:'rst_group_posts',filter:'group_id=eq.'+gid},cb).on('postgres_changes',{event:'*',schema:'public',table:'rst_group_likes'},cb).subscribe();return ()=>{try{sb.removeChannel(ch)}catch(e){}}}
+    }};
 }
 
 const B=CFG.supabaseUrl&&CFG.supabaseAnonKey?supaBackend():(window.claude&&typeof claude.use==='function')?artifactBackend():Local;

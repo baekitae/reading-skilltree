@@ -288,3 +288,96 @@ def test_tabs_and_theme(page):
     page.click("[data-theme-set=light]")
     assert page.evaluate("document.documentElement.dataset.theme") == "light"
     tab(page, "forest")
+
+
+FAKE_GROUPS = """() => {
+  const db = {groups: [], members: [], posts: [], likes: []}; let n = 0;
+  const me = 'u1';
+  const g = (x) => JSON.parse(JSON.stringify(x));
+  B.name = 'supabase'; B.me = () => me; B.canAI = () => true;
+  B.ai = async (prompt) => { window.__lastPrompt = prompt; return {
+    common: [{text: '통제할 수 있는 것에 집중하자', posts: ['p1', 'p2']}],
+    different: [{topic: '감정은 버려야 할까', views: [{text: '감정을 눌러야 한다', posts: ['p1']}, {text: '감정도 신호다', posts: ['p2']}]}],
+    questions: ['내가 통제할 수 있는 건 무엇일까?', '화는 쓸모가 있을까?', '오늘 무엇을 내려놓을까?'],
+    highlight: {post: 'p2', why: '감정을 다르게 본다'}}; };
+  B.grp = {
+    list: async () => db.members.filter(m => m.user_id === me).map(m => ({...db.groups.find(x => x.id === m.group_id), myNick: m.nickname, myRole: m.role})),
+    create: async (o) => { const x = {id: 'g' + (++n), name: o.name, code: 'ABC123', owner: me, book_title: o.title, book_author: o.author, cover: '', summary: null};
+      db.groups.push(x); db.members.push({group_id: x.id, user_id: me, nickname: o.nick, role: 'host'});
+      db.members.push({group_id: x.id, user_id: 'u2', nickname: '별빛', role: 'member'});
+      db.posts.push({id: 'q' + (++n), group_id: x.id, user_id: 'u2', kind: 'insight', text: '감정도 나에게 보내는 신호 같았다', page: '12', created_at: new Date().toISOString()});
+      return g(x); },
+    join: async () => { throw new Error('초대 코드를 찾지 못했어요'); },
+    load: async (gid) => g({group: db.groups.find(x => x.id === gid), members: db.members.filter(m => m.group_id === gid), posts: db.posts.filter(p => p.group_id === gid), likes: db.likes}),
+    post: async (gid, o) => { const p = {id: 'q' + (++n), group_id: gid, user_id: me, kind: o.kind, text: o.text, page: o.page, created_at: new Date().toISOString()}; db.posts.push(p); return p; },
+    delPost: async (id) => { db.posts = db.posts.filter(p => p.id !== id); },
+    like: async (pid, on) => { db.likes = db.likes.filter(l => !(l.post_id === pid && l.user_id === me)); if (on) db.likes.push({post_id: pid, user_id: me}); },
+    setSummary: async (gid, s) => { const x = db.groups.find(x => x.id === gid); x.summary = s; x.summarized_at = new Date().toISOString(); },
+    leave: async () => {}, remove: async (gid) => { db.groups = db.groups.filter(x => x.id !== gid); db.members = db.members.filter(m => m.group_id !== gid); },
+    subscribe: () => () => {},
+  };
+}"""
+
+
+def test_group_local_notice(page):
+    tab(page, "group")
+    expect(page.locator("#groupView")).to_contain_text("배포 사이트에서만")
+
+
+def test_group_flow(page):
+    seed(page, STATE)
+    page.evaluate(FAKE_GROUPS)
+    tab(page, "group")
+    expect(page.locator("#gCreate")).to_be_visible()
+    page.fill("#gcName", "화요 북클럽")
+    page.select_option("#gcBook", "b1")
+    page.fill("#gcNick", "책벌레")
+    page.click("#gCreate .btn")
+    expect(page.locator(".gcode b")).to_have_text("ABC123")
+    expect(page.locator(".chips")).to_contain_text("별빛")
+    # 감상 올리기 + 내 기록 가져오기
+    page.click("[data-gk=question]")
+    page.fill("#gpText", "화를 내지 않는 게 늘 좋은 걸까?")
+    page.click("#gPost .btn:not(.ghost)")
+    expect(page.locator(".gpost")).to_have_count(2)
+    page.click("#gFromMine")
+    page.locator(".picklist input").first.check()
+    page.click("#pmGo")
+    expect(page.locator(".gpost")).to_have_count(3)
+    # 공감
+    page.locator("[data-glike]").last.click()
+    expect(page.locator("[data-glike]").last).to_have_text("공감 1")
+    # 생각 지도
+    page.click("#gSum")
+    expect(page.locator(".gcols")).to_contain_text("통제할 수 있는 것에 집중하자")
+    expect(page.locator(".gcol.c3 li")).to_have_count(3)
+    expect(page.locator(".gradial")).to_be_visible()
+    assert "별빛" in page.evaluate("window.__lastPrompt")
+    # 다른 사람 감상을 내 숲으로
+    other = page.locator(".gpost", has_text="감정도 나에게")
+    other.locator("[data-gtake]").click()
+    page.fill("#tkText", "화도 무언가를 알려 주는 신호로 읽어 보자")
+    page.click("#tkGo")
+    note = page.evaluate("S.notes.find(n=>n.group)")
+    assert note["group"]["nick"] == "별빛" and note["bookId"] == "b1" and note["src"].startswith("감정도")
+    # 서랍에 출처 표시
+    page.evaluate("id=>openNote(id)", note["id"])
+    expect(page.locator("#drawer")).to_contain_text("모임에서 얻은 깨달음")
+    expect(page.locator("#drawer")).to_contain_text("별빛, ‘화요 북클럽’ 모임")
+    page.click("#drawer [data-close]")
+    # 목록으로 돌아가기
+    page.click("#gBack")
+    expect(page.locator(".gitem")).to_contain_text("화요 북클럽")
+
+
+def test_group_tab_mobile(browser, base_url):
+    ctx = browser.new_context(viewport={"width": 390, "height": 800})
+    pg = ctx.new_page()
+    pg.route("**/config.js", lambda r: r.fulfill(body="window.RST_CONFIG={};", content_type="application/javascript"))
+    pg.goto(base_url + "#group")
+    expect(pg.locator("#groupView")).to_contain_text("독서 모임")
+    expect(pg.locator(".tabbar a[data-tab=group]")).to_be_visible()
+    box = pg.locator(".tabbar").bounding_box()
+    assert box["y"] > 700
+    assert len(pg.locator(".tabbar a").all()) == 6
+    ctx.close()

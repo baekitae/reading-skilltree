@@ -1,8 +1,8 @@
 'use strict';
 /* =========================================================
-   탭(숲·서재·읽기·글쓰기·발견·나)과 낮·밤 테마
+   탭(숲·서재·읽기·글쓰기·모임·발견·나)과 낮·밤 테마
    ========================================================= */
-const TABS=['forest','shelf','read','write','discover','me'];
+const TABS=['forest','shelf','read','write','group','discover','me'];
 let curTab='forest';
 function showTab(name,opts={}){
   if(!TABS.includes(name))name='forest';

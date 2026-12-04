@@ -15,7 +15,7 @@
 <body>
 <header class="appbar"><div class="wrap">
   <a class="brand" href="#forest"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg><span>독서 스킬트리</span></a>
-  <nav class="tabbar" aria-label="주요 메뉴"><a href="#forest" data-tab="forest"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg><span>숲</span></a><a href="#shelf" data-tab="shelf"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.4.9-3.4 14.1-3.4-.9z"/></svg><span>서재</span></a><a href="#read" data-tab="read"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg><span>읽기</span></a><a href="#write" data-tab="write"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>글쓰기</span></a><a href="#discover" data-tab="discover"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>발견</span></a></nav>
+  <nav class="tabbar" aria-label="주요 메뉴"><a href="#forest" data-tab="forest"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg><span>숲</span></a><a href="#shelf" data-tab="shelf"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 5l3.4.9-3.4 14.1-3.4-.9z"/></svg><span>서재</span></a><a href="#read" data-tab="read"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg><span>읽기</span></a><a href="#write" data-tab="write"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg><span>글쓰기</span></a><a href="#group" data-tab="group"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3.4 2.8-5.2 5.5-5.2s4.9 1.8 5.5 5.2"/><path d="M15 14.3c2.6-.4 4.6 1 5.3 4.2"/></svg><span>모임</span></a><a href="#discover" data-tab="discover"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>발견</span></a></nav>
   <div class="stats" id="stats"></div>
   <a class="me" href="#me" data-tab="me" aria-label="나: 설정과 내 데이터">나</a>
 </div></header>
@@ -140,6 +140,10 @@
 </div></section>
 </div>
 
+<div class="panel" data-panel="group" hidden>
+<section class="band" id="groupBand"><div class="wrap" id="groupView"></div></section>
+</div>
+
 <div class="panel" data-panel="discover" hidden>
 <section class="band" id="search" style="padding-top:8px"><div class="wrap">
   <h2>주제로 찾기</h2>
@@ -208,6 +212,7 @@
 <script src="js/data.js"></script>
 <script src="js/shelf.js"></script>
 <script src="js/quick.js"></script>
+<script src="js/groups.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/main.js"></script>
 </body>

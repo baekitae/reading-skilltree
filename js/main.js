@@ -65,7 +65,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&CFG.supabaseU
 /* 시작 */
 let handled=false;
 setKind('insight');render();
-B.init(d=>{S={books:d.books||[],notes:d.notes||[],tree:d.tree||null};if(S.tree&&!S.tree.forests&&Array.isArray(S.tree.branches)){S.tree={forests:[{id:'f'+uid(),name:'내 숲',branches:S.tree.branches}],links:S.tree.links||[],updated:S.tree.updated};}if(S.tree)ensureTree();render();
+B.init(d=>{S={books:d.books||[],notes:d.notes||[],tree:d.tree||null};if(S.tree&&!S.tree.forests&&Array.isArray(S.tree.branches)){S.tree={forests:[{id:'f'+uid(),name:'내 숲',branches:S.tree.branches}],links:S.tree.links||[],updated:S.tree.updated};}if(S.tree)ensureTree();render();if(curTab==='group')renderGroups();
   if(!handled){handled=true;try{const q=new URLSearchParams(location.search);const text=[q.get('text'),q.get('url')&&!/^https?:/.test(q.get('url'))?q.get('url'):''].filter(Boolean).join('\n');if(text){openPaste(text,q.get('title')||'');history.replaceState(null,'',location.pathname)}}catch(e){}}}).catch(e=>{console.error(e);toast('저장소를 여는 중 문제가 생겼어요.')});
 
 /* ---------- 트리 탐색: 접기·찾기·기간·확대·끌어서 이동 ---------- */
