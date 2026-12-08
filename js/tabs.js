@@ -4,12 +4,14 @@
    ========================================================= */
 const TABS=['forest','shelf','read','write','group','discover','me'];
 let curTab='forest';
+/** 로그인 링크로 돌아온 주소(#access_token=…)는 Supabase가 읽기 전까지 건드리지 않음 */
+const authHash=()=>/access_token=|refresh_token=|error_description=|type=(magiclink|recovery|signup)/.test(location.hash);
 function showTab(name,opts={}){
   if(!TABS.includes(name))name='forest';
   const changed=name!==curTab;curTab=name;
   document.querySelectorAll('.panel').forEach(p=>{p.hidden=p.dataset.panel!==name});
   document.querySelectorAll('[data-tab]').forEach(a=>{const on=a.dataset.tab===name;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){location.hash=name}}
+  if(location.hash!=='#'+name&&!authHash()){try{history.replaceState(null,'','#'+name)}catch(e){location.hash=name}}
   if(changed&&!opts.keepScroll)window.scrollTo({top:0});
   if(name==='forest')requestAnimationFrame(()=>drawTree());
   if(name==='me'&&typeof renderUsage==='function'&&B.name==='supabase'){/* 사용량은 버튼으로 */}
@@ -34,4 +36,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-theme-set]
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themePref()==='auto')drawTree()})}catch(e){}
 new MutationObserver(()=>{clearTimeout(applyTheme.t);applyTheme.t=setTimeout(()=>drawTree(),50)}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 applyTheme(themePref());
+// 만료되었거나 이미 쓴 로그인 링크: 알려 주고 주소 정리
+if(/error_description=/.test(location.hash)){const m=/error_code=([^&]+)/.exec(location.hash);toast(m&&/expired/.test(m[1])?'로그인 링크가 만료됐거나 이미 쓰였어요. 새 링크를 받아 가장 최근 메일의 링크를 눌러 주세요.':'로그인 링크를 쓸 수 없어요. 새 링크를 받아 주세요.');try{history.replaceState(null,'',location.pathname+location.search+'#forest')}catch(e){}}
 showTab((location.hash.slice(1)&&TABS.includes(location.hash.slice(1)))?location.hash.slice(1):'forest',{keepScroll:true});

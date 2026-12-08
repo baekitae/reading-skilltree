@@ -381,3 +381,19 @@ def test_group_tab_mobile(browser, base_url):
     assert box["y"] > 700
     assert len(pg.locator(".tabbar a").all()) == 6
     ctx.close()
+
+
+def test_login_hash_kept(browser, base_url):
+    ctx = browser.new_context()
+    pg = ctx.new_page()
+    pg.route("**/config.js", lambda r: r.fulfill(body="window.RST_CONFIG={};", content_type="application/javascript"))
+    pg.goto(base_url + "#access_token=abc&refresh_token=def&type=magiclink")
+    pg.wait_for_selector("#stats .chip")
+    assert "access_token=abc" in pg.evaluate("location.hash")
+    pg = ctx.new_page()
+    pg.route("**/config.js", lambda r: r.fulfill(body="window.RST_CONFIG={};", content_type="application/javascript"))
+    pg.goto(base_url + "#error=access_denied&error_code=otp_expired&error_description=x")
+    pg.wait_for_selector("#stats .chip")
+    assert pg.evaluate("location.hash") == "#forest"
+    expect(pg.locator("#toast")).to_contain_text("만료")
+    ctx.close()
