@@ -397,3 +397,46 @@ def test_login_hash_kept(browser, base_url):
     assert pg.evaluate("location.hash") == "#forest"
     expect(pg.locator("#toast")).to_contain_text("만료")
     ctx.close()
+
+
+FAKE_SUPA = """
+window.__calls = [];
+window.supabase = {createClient(){
+  let session = null; const subs = [];
+  const auth = {
+    getSession: async () => ({data: {session}}),
+    onAuthStateChange: (f) => { subs.push(f); },
+    signInWithPassword: async (o) => { __calls.push(['pw', o.email]);
+      if (o.password !== 'goodpass1') return {error: {message: 'Invalid login credentials'}};
+      return {data: {}, error: null}; },
+    signUp: async (o) => { __calls.push(['signup', o.email]); return {data: {session: null}, error: null}; },
+    signInWithOtp: async (o) => { __calls.push(['otp', o.email]); return {error: null}; },
+  };
+  return {auth, channel(){ return {on(){return this}, subscribe(){return this}}; }, removeChannel(){}};
+}};
+"""
+
+
+def test_password_login_ui(browser, base_url):
+    ctx = browser.new_context()
+    pg = ctx.new_page()
+    pg.route("**/config.js", lambda r: r.fulfill(body="window.RST_CONFIG={supabaseUrl:'https://x.supabase.co',supabaseAnonKey:'k'};", content_type="application/javascript"))
+    pg.route("**/supabase.js", lambda r: r.fulfill(body=FAKE_SUPA, content_type="application/javascript"))
+    pg.route("https://cdn.jsdelivr.net/**", lambda r: r.fulfill(body=FAKE_SUPA, content_type="application/javascript") if "supabase" in r.request.url else r.abort())
+    pg.goto(base_url)
+    expect(pg.locator("#login")).to_be_visible()
+    pg.fill("#loginEmail", "a@b.kr")
+    pg.fill("#loginPw", "wrongpass")
+    pg.click("#loginBtn")
+    expect(pg.locator("#toast")).to_contain_text("맞지 않아요")
+    pg.fill("#loginPw", "short")
+    pg.click("#signupBtn")
+    expect(pg.locator("#toast")).to_contain_text("8자 이상")
+    pg.fill("#loginPw", "goodpass1")
+    pg.click("#signupBtn")
+    expect(pg.locator("#toast")).to_contain_text("가입 확인 메일")
+    pg.click("#linkBtn")
+    expect(pg.locator("#linkBtn")).to_contain_text("다시 보내기")
+    assert [c[0] for c in pg.evaluate("__calls")] == ["pw", "signup", "otp"]
+    assert pg.evaluate("localStorage.getItem('rst-email')") == "a@b.kr"
+    ctx.close()

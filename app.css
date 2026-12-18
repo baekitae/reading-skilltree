@@ -335,3 +335,9 @@ h2{letter-spacing:-.3px}
 @media(max-width:800px){.gcols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.gradial{display:none}.ghead{grid-template-columns:64px minmax(0,1fr)}.ghead .cover{width:64px;height:92px}}
 @media (prefers-reduced-motion:reduce){.gline.go,.gdot,.gpost.flash{animation:none;stroke-dashoffset:0!important}}
+
+/* 로그인·계정 */
+.loginform{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;max-width:720px}
+.loginalt{margin-top:10px}
+#accountBand .loginform{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+@media(max-width:600px){.loginform,#accountBand .loginform{grid-template-columns:minmax(0,1fr)}}

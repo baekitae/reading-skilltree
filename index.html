@@ -22,8 +22,13 @@
 
 <div class="band login" id="login" hidden><div class="wrap card">
   <h2>로그인</h2>
-  <p class="sub">이메일로 받은 링크를 누르면 내 서재가 열려요.</p>
-  <form class="searchrow" id="loginForm"><input id="loginEmail" type="email" placeholder="이메일 주소" required aria-label="이메일"><button class="btn">로그인 링크 받기</button></form>
+  <p class="sub">이메일과 비밀번호로 들어와요. 비밀번호가 아직 없으면 아래 메일 링크로 한 번 들어온 뒤 ‘나’ 탭에서 만들 수 있어요.</p>
+  <form id="loginForm" class="loginform">
+    <input id="loginEmail" type="email" placeholder="이메일 주소" required aria-label="이메일" autocomplete="username">
+    <input id="loginPw" type="password" placeholder="비밀번호" aria-label="비밀번호" autocomplete="current-password" minlength="6">
+    <button class="btn" id="loginBtn">로그인</button>
+  </form>
+  <div class="quick loginalt"><button type="button" class="btn ghost" id="linkBtn">비밀번호 없이 메일 링크 받기</button><button type="button" class="btn ghost" id="signupBtn">처음이에요: 이 이메일·비밀번호로 가입</button></div>
 </div></div>
 
 <div class="panel" data-panel="forest" hidden>
@@ -179,6 +184,18 @@
   <h2>숲과 가지</h2>
   <p class="sub" style="margin-top:0">이름을 눌러 바꿀 수 있어요. 기록을 다른 가지로 옮기려면 트리에서 노드를 끌어다 놓거나, 노드를 눌러 위치를 고르세요.</p>
   <div id="forestList"></div>
+</div></section>
+<section class="band" id="accountBand" style="padding-top:8px" hidden><div class="wrap">
+  <h2>계정</h2>
+  <p class="sub" style="margin-top:0" id="accEmail"></p>
+  <form id="pwForm" class="loginform">
+    <input type="email" id="pwUser" autocomplete="username" hidden aria-hidden="true">
+    <input id="pwNew" type="password" placeholder="새 비밀번호 (8자 이상)" minlength="8" required aria-label="새 비밀번호" autocomplete="new-password">
+    <input id="pwNew2" type="password" placeholder="한 번 더" minlength="8" required aria-label="새 비밀번호 확인" autocomplete="new-password">
+    <button class="btn">비밀번호 저장</button>
+  </form>
+  <p class="hint">한 번 만들어 두면 다음부터 이메일과 비밀번호로 바로 들어올 수 있어요. 브라우저가 비밀번호 저장을 물어보면 저장해 두세요.</p>
+  <div class="quick"><button class="btn ghost" id="logoutBtn">로그아웃</button></div>
 </div></section>
 <section class="band" id="dataBand" style="padding-top:8px"><div class="wrap">
   <h2>내 데이터</h2>

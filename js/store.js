@@ -41,13 +41,31 @@ function supaBackend(){
     async init(cb){
       await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js');
       sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+      const redirect=location.origin+location.pathname;
+      const authErr=m=>/Invalid login credentials/i.test(m)?'이메일이나 비밀번호가 맞지 않아요. 아직 비밀번호를 만들지 않았다면 ‘메일 링크 받기’로 들어온 뒤 ‘나’ 탭에서 만들어 주세요.':/Email not confirmed/i.test(m)?'가입 확인 메일의 링크를 먼저 눌러 주세요.':/already registered/i.test(m)?'이미 가입된 이메일이에요. 로그인을 눌러 주세요.':/Password should be/i.test(m)?'비밀번호를 더 길게 만들어 주세요(8자 이상).':m;
+      const loginUI=()=>{$('#login').hidden=false;const em=$('#loginEmail'),pw=$('#loginPw'),lb=$('#loginBtn'),kb=$('#linkBtn'),sb2=$('#signupBtn');
+        try{em.value=localStorage.getItem('rst-email')||''}catch(e){}
+        const remember=()=>{try{localStorage.setItem('rst-email',em.value.trim())}catch(e){}};
+        $('#loginForm').onsubmit=async e=>{e.preventDefault();if(lb.disabled)return;if(!pw.value){toast('비밀번호를 적거나, 비밀번호가 없으면 ‘메일 링크 받기’를 눌러 주세요.');pw.focus();return}
+          lb.disabled=true;remember();const {error}=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});lb.disabled=false;if(error){toast(authErr(error.message));return}};
+        sb2.onclick=async()=>{if(!em.checkValidity()||pw.value.length<8){toast('이메일과 8자 이상 비밀번호를 적고 눌러 주세요.');(pw.value.length<8?pw:em).focus();return}
+          sb2.disabled=true;remember();const {data,error}=await sb.auth.signUp({email:em.value.trim(),password:pw.value,options:{emailRedirectTo:redirect}});sb2.disabled=false;
+          if(error){toast(authErr(error.message));return}if(!data.session)toast('가입 확인 메일을 보냈어요. 메일의 링크를 한 번 누르면 다음부터는 비밀번호로 들어올 수 있어요.')};
+        kb.onclick=async()=>{if(!em.checkValidity()){toast('이메일 주소를 먼저 적어 주세요.');em.focus();return}if(kb.disabled)return;kb.disabled=true;remember();
+          const {error}=await sb.auth.signInWithOtp({email:em.value.trim(),options:{emailRedirectTo:redirect}});
+          const wait=error&&/after (\d+) seconds/.exec(error.message);if(error&&!wait){toast('링크를 보내지 못했어요: '+error.message);kb.disabled=false;return}
+          toast(wait?'방금 보낸 링크가 있어요. 메일함(스팸함 포함)을 먼저 확인해 주세요.':'메일함에서 로그인 링크를 눌러 주세요. 스팸함도 확인해 보세요.');
+          let n=wait?+wait[1]:60;const tick=()=>{if(n<=0){kb.disabled=false;kb.textContent='비밀번호 없이 메일 링크 받기';return}kb.textContent=`다시 보내기 ${n--}초`;setTimeout(tick,1000)};tick()}};
+      const accountUI=()=>{const band=$('#accountBand');if(!band)return;band.hidden=false;$('#accEmail').textContent=user.email+' 로 로그인했어요.';$('#pwUser').value=user.email;
+        $('#pwForm').onsubmit=async e=>{e.preventDefault();const a=$('#pwNew').value,b=$('#pwNew2').value;if(a!==b){toast('두 비밀번호가 달라요.');return}
+          const btn=$('#pwForm .btn');btn.disabled=true;const {error}=await sb.auth.updateUser({password:a});btn.disabled=false;
+          if(error){toast(/same.*old|different from the old/i.test(error.message)?'지금 비밀번호와 같아요.':/reauth|recent/i.test(error.message)?'보안을 위해 메일 링크로 다시 로그인한 뒤 바꿔 주세요.':'저장하지 못했어요: '+authErr(error.message));return}
+          $('#pwNew').value=$('#pwNew2').value='';toast('비밀번호를 저장했어요. 다음부터 이메일과 비밀번호로 들어오세요.')};
+        $('#logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()}};
       const {data:{session}}=await sb.auth.getSession();
       sb.auth.onAuthStateChange((ev,s)=>{if(s&&!user)location.reload()});
-      if(!session){$('#login').hidden=false;const lb=$('#loginForm .btn');$('#loginForm').onsubmit=async e=>{e.preventDefault();if(lb.disabled)return;lb.disabled=true;const {error}=await sb.auth.signInWithOtp({email:$('#loginEmail').value,options:{emailRedirectTo:location.origin+location.pathname}});
-        const wait=error&&/after (\d+) seconds/.exec(error.message);if(error&&!wait){toast('링크를 보내지 못했어요: '+error.message);lb.disabled=false;return}
-        toast(wait?'방금 보낸 링크가 있어요. 메일함(스팸함 포함)을 먼저 확인해 주세요.':'메일함에서 로그인 링크를 눌러 주세요. 스팸함도 확인해 보세요.');
-        let n=wait?+wait[1]:60;const tick=()=>{if(n<=0){lb.disabled=false;lb.textContent='로그인 링크 받기';return}lb.textContent=`다시 보내기 ${n--}초`;setTimeout(tick,1000)};tick()};return}
-      user=session.user;
+      if(!session){loginUI();return}
+      user=session.user;accountUI();
       const {data,error}=await sb.from('rst_items').select('type,data').eq('user_id',user.id);
       if(error){toast('불러오기 실패: '+error.message);return}
       const books=[],notes=[];let tree=null;
